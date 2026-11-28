@@ -79,6 +79,10 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 js/rooms/knopjeskamer.js: paneel vol knopjes; na een paar keer drukken (of met de rode knop) gaat het alarm
                 en is de prinses de brandweer: brand blussen met de slang of een poesje met de ladder uit de boom halen
                 (om en om); het aantal reddingen staat in noor-prinses-brandweer
+                js/rooms/kerst.js: kerstboom versieren (kies een bal/strik/snoepje en tik op de boom; piek, slinger, lampjes,
+                cadeautjes eronder); de boom staat zo in de kamer en in noor-prinses-kerstboom; is de kamer donker, dan branden
+                de lampjes (#krRoomGlow boven de nachtlaag); verder sneeuwraam, kerstkoekjes en een sneeuwbol.
+                Kerst, Sinterklaas en Halloween staan samen op de verdieping Feestdagen
                 js/rooms/sinterklaas.js: schoen zetten bij de open haard (wortel/hooi/appel/tekening erin, liedje zingen, slapen;
                 's nachts loopt het paard over het dak en valt er een cadeautje door de schoorsteen; 's ochtends uitpakken,
                 de eerste keer altijd een chocoladeletter N); pepernoten strooien, stoomboot in het raam; aantal en de laatste
@@ -108,7 +112,7 @@ css/rooms/*.css stijl per kamer (kamer-klasse: .room.rm-<key>)
 
 ## Verdiepingen
 
-Het kasteel heeft zes verdiepingen (`WINGS` in `js/world.js`), elk een eigen wereld met een toverlift
+Het kasteel heeft zeven verdiepingen (`WINGS` in `js/world.js`), elk een eigen wereld met een toverlift
 in de eerste kamer (laat daar x 0-200 vrij). Houd een verdieping op hooguit 12 kamers, anders worden de
 vakjes op de kaart te klein; komt er meer bij, verdeel dan opnieuw of maak een verdieping erbij.
 De bovenste verdieping (het Torentje) krijgt op de kaart een puntdak.

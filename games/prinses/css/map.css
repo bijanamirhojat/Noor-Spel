@@ -88,7 +88,7 @@
 .map-body.pop { animation: duPop 0.35s cubic-bezier(.2,1.6,.4,1); }
 
 /* Castle tab: --f floors of up to --n rooms. Tile size from the space left (cq units resolve against .mapov). */
-.map-body.castle { --t: clamp(44px, min(calc((100cqw - 130px) / (var(--n, 7) + 1.2)), calc((100cqh - 200px) / (var(--f, 4) + 0.7))), 112px); }
+.map-body.castle { --t: clamp(44px, min(calc((100cqw - 130px) / (var(--n, 7) + 1.2)), calc((100cqh - 200px) / (var(--f, 4) + 1.7))), 112px); }
 
 /* Other worlds: big tiles; js/map.js picks --cols/--rows so they all fit */
 .map-body.places { --t: clamp(60px, min(calc((100cqw - 110px) / (var(--cols, 3) + 0.6)), calc((100cqh - 240px) / (var(--rows, 2) + 0.2))), 150px); }
