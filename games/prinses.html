@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="prinses/css/rooms/wc.css">
     <link rel="stylesheet" href="prinses/css/dorp/strand.css">
     <link rel="stylesheet" href="prinses/css/dorp/autowasstraat.css">
+    <link rel="stylesheet" href="prinses/css/dorp/ijsbaan.css">
     <link rel="stylesheet" href="prinses/css/dorp/albertheijn.css">
     <link rel="stylesheet" href="prinses/css/dorp/pluktuin.css">
     <link rel="stylesheet" href="prinses/css/dorp/vlinderkas.css">
@@ -389,6 +390,27 @@
                 </div>
                 <div class="bd-tray pz-tray" id="pzTray"></div>
                 <button class="scope-close" id="pzClose" aria-label="Sluiten">✖</button>
+            </div>
+
+            <div class="ijov" id="ijOv">
+                <div class="nails-title">⛸️ Schaatsen</div>
+                <div class="ij-count" id="ijCount">⭐ 0 / 10</div>
+                <div class="ij-medals-ov" id="ijMedalsOv">🥇 0</div>
+                <div class="ij-hint" id="ijHint"></div>
+                <div class="ij-stage">
+                    <div class="ij-rink" id="ijRink">
+                        <canvas id="ijTrail"></canvas>
+                        <div id="ijStars"></div>
+                        <div class="ij-peng" id="ijPeng">🐧</div>
+                        <div class="ij-skater" id="ijSkater"><div class="shadow"></div><div class="body"><div class="girl" id="ijGirl"></div></div></div>
+                        <div class="ij-medal" id="ijMedal">🥇</div>
+                    </div>
+                </div>
+                <div class="ij-tools">
+                    <button class="tool-btn wide" id="ijSpin">💫 Pirouette</button>
+                    <button class="tool-btn wide" id="ijJump">🦘 Sprongetje</button>
+                </div>
+                <button class="scope-close" id="ijClose" aria-label="Sluiten">✖</button>
             </div>
 
             <div class="awov" id="awOv">
@@ -1488,6 +1510,7 @@
     <script src="prinses/js/rooms/wc.js"></script>
     <script src="prinses/js/dorp/strand.js"></script>
     <script src="prinses/js/dorp/autowasstraat.js"></script>
+    <script src="prinses/js/dorp/ijsbaan.js"></script>
     <script src="prinses/js/dorp/albertheijn.js"></script>
     <script src="prinses/js/dorp/pluktuin.js"></script>
     <script src="prinses/js/dorp/vlinderkas.js"></script>

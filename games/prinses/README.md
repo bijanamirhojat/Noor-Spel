@@ -31,6 +31,8 @@ js/dorp/*.js    dorpsplein, markt (boodschappen + betalen), albert heijn (mandje
                 vlinderkas (rupsjes voeren, cocon, vlinders laten uitkomen),
                 kermis (eendjes vissen, grijpmachine, suikerspin, reuzenrad),
                 autowasstraat (vieze auto nat spuiten, zeep erop wrijven, borstels, afspoelen, droogblazen; in noor-prinses-autowas)
+                ijsbaan (zelf schaatsen: tik/veeg op het ijs, sterretjes pakken, 10 = medaille in noor-prinses-schaatsen,
+                pirouette en sprongetje, een pinguïn schaatst mee; koek-en-zopie: warme chocomelk maken)
                 strand (hooghouden met de strandbal; de zeehond kopt hem terug)
                 bioscoop (popcorn maken: maïs, machine aan, scheppen, smaakje; dan een film kiezen en kijken met het licht uit)
 js/dierentuin.js   de dierentuin: bus (addBus, vanaf het strand), dierengeluiden, zooToss/zooAnim
