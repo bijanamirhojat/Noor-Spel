@@ -79,8 +79,9 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 js/rooms/knopjeskamer.js: paneel vol knopjes; na een paar keer drukken (of met de rode knop) gaat het alarm
                 en is de prinses de brandweer: brand blussen met de slang of een poesje met de ladder uit de boom halen
                 (om en om); het aantal reddingen staat in noor-prinses-brandweer
-                js/rooms/kerst.js: kerstboom versieren (kies een bal/strik/snoepje en tik op de boom; piek, slinger, lampjes,
-                cadeautjes eronder); de boom staat zo in de kamer en in noor-prinses-kerstboom; is de kamer donker, dan branden
+                js/rooms/kerst.js: kerstboom versieren (kies een bal/strik/snoepje en tik op de boom; piek, slinger, lampjes),
+                dan 🌙 slapen: de Kerstman vliegt langs met zijn slee en legt 3 cadeautjes onder de boom (tik 3x = uitpakken);
+                de boom en de cadeautjes staan zo in de kamer en in noor-prinses-kerstboom; is de kamer donker, dan branden
                 de lampjes (#krRoomGlow boven de nachtlaag); verder sneeuwraam, kerstkoekjes en een sneeuwbol.
                 Kerst, Sinterklaas en Halloween staan samen op de verdieping Feestdagen
                 js/rooms/sinterklaas.js: schoen zetten bij de open haard (wortel/hooi/appel/tekening erin, liedje zingen, slapen;

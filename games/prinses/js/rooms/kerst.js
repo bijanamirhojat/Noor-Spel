@@ -1,5 +1,6 @@
 /* 🎄 Kerstkamer: de kerstboom versieren (kies een bal, strik, snoepje... en tik op de boom; piek erop,
-   slinger, lampjes aan, cadeautjes eronder). De boom blijft zo staan in de kamer en in noor-prinses-kerstboom;
+   slinger, lampjes aan). Dan slapen: 's nachts vliegt de Kerstman met zijn slee langs en legt hij cadeautjes onder
+   de boom; 's ochtends tik je ze open. De boom (met de cadeautjes) blijft zo staan in de kamer en in noor-prinses-kerstboom;
    als het donker is in de kamer, branden de lampjes van de boom (laag boven de nacht, zoals de lamp).
    Verder: raam met sneeuw en een sneeuwpop, een bord kerstkoekjes en een sneeuwbol om te schudden. */
 const KR_KEY = 'noor-prinses-kerstboom';
@@ -19,9 +20,12 @@ const KR_TIERS = [[[120, 22], [80, 92], [160, 92]], [[120, 62], [60, 152], [180,
 const KR_LIGHTS = [[112, 60], [130, 78], [100, 86], [120, 104], [88, 124], [142, 118], [74, 144], [108, 140], [160, 140],
     [126, 160], [92, 170], [64, 188], [150, 178], [176, 196], [116, 192], [84, 200], [136, 202], [58, 202]];
 const KR_LIGHT_COLORS = ['#fde047', '#f87171', '#60a5fa', '#4ade80', '#f9a8d4'];
-const KR_GIFT_SPOTS = [[14, 212, 34, '#dc2626', '#fde047'], [186, 214, 36, '#2563eb', '#fff'], [52, 224, 26, '#ec4899', '#fff'], [158, 226, 24, '#16a34a', '#fde047'], [196, 230, 20, '#a855f7', '#fde047']];
+// Where the Kerstman's presents stand: x, y, size, paper, ribbon
+const KR_GIFT_SPOTS = [[2, 200, 44, '#dc2626', '#fde047'], [190, 202, 44, '#2563eb', '#fff'], [48, 216, 34, '#ec4899', '#fff']];
+const KR_TOYS = ['🧸', '🦄', '🪀', '🚂', '🎨', '🐶', '🐱', '🐰', '👑', '🎠', '🧩', '🪁', '🎺', '🛼', '🐴', '📚', '🎹', '🦖', '🚀', '🪆'];
 
-function krEmptyTree() { return { items: [], star: false, garland: false, lights: false, gifts: 0 }; }
+// presents: [{ toy, open }] from the Kerstman, under the tree until he comes again
+function krEmptyTree() { return { items: [], star: false, garland: false, lights: false, presents: [] }; }
 let krTree = krEmptyTree();
 try {
     const s = JSON.parse(localStorage.getItem(KR_KEY));
@@ -31,7 +35,8 @@ try {
         krTree.star = !!s.star;
         krTree.garland = !!s.garland;
         krTree.lights = !!s.lights;
-        krTree.gifts = Math.max(0, Math.min(KR_GIFT_SPOTS.length, s.gifts | 0));
+        krTree.presents = Array.isArray(s.presents) ? s.presents.filter(g => g && KR_TOYS.includes(g.toy))
+            .slice(0, KR_GIFT_SPOTS.length).map(g => ({ toy: g.toy, open: !!g.open })) : [];
     }
 } catch (e) {}
 function krSave() { try { localStorage.setItem(KR_KEY, JSON.stringify(krTree)); } catch (e) {} }
@@ -64,7 +69,7 @@ function krDecoSVG(d, cls = '') {
 }
 
 // The whole tree as SVG. only = 'lights': just the lights and the star (the glow layer in the room)
-function krTreeSVG(t, { only = '', fresh = -1 } = {}) {
+function krTreeSVG(t, { only = '', fresh = -1, hideGifts = false, popIn = false, tears = [], toyNew = -1 } = {}) {
     const lights = KR_LIGHTS.map(([x, y], i) => `<circle class="kr-light" cx="${x}" cy="${y}" r="4.4"
         fill="${KR_LIGHT_COLORS[i % KR_LIGHT_COLORS.length]}" style="animation-delay:${-(i * 0.37) % 1.6}s"/>`).join('');
     const star = t.star ? `<path class="kr-star" d="${krStarPath(120, 20, 17)}" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>` : '';
@@ -72,9 +77,14 @@ function krTreeSVG(t, { only = '', fresh = -1 } = {}) {
     const tiers = KR_TIERS.map(([a, b, c], i) => `<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]} Q${a[0]} ${b[1] + 12} ${c[0]} ${c[1]}Z"
         fill="${['#22c55e', '#16a34a', '#15803d'][i]}"/>`).join('');
     const garland = t.garland ? `<path d="M96 76 Q122 92 146 80 M76 124 Q118 146 166 128 M60 176 Q120 204 184 180" class="kr-garland"/>` : '';
-    const gifts = KR_GIFT_SPOTS.slice(0, t.gifts).map(([x, y, s, c, r]) => `<g><rect x="${x}" y="${y}" width="${s}" height="${s * 0.8}" rx="2" fill="${c}"/>
-        <rect x="${x + s / 2 - 2.5}" y="${y}" width="5" height="${s * 0.8}" fill="${r}"/><rect x="${x}" y="${y + s * 0.3}" width="${s}" height="5" fill="${r}"/>
-        <circle cx="${x + s / 2 - 4}" cy="${y - 2}" r="4" fill="${r}"/><circle cx="${x + s / 2 + 4}" cy="${y - 2}" r="4" fill="${r}"/></g>`).join('');
+    const gifts = hideGifts ? '' : t.presents.map((g, i) => {
+        const [x, y, s, c, r] = KR_GIFT_SPOTS[i];
+        if (g.open) return `<text class="kr-toy${i === toyNew ? ' new' : ''}" x="${x + s / 2}" y="${y + s * 0.85}" font-size="${s}" text-anchor="middle">${g.toy}</text>`;
+        const torn = (tears[i] || 0) > 0 ? `<path d="M${x + 3} ${y + s * 0.2} L${x + s * 0.45} ${y + s * 0.35} L${x + s * 0.3} ${y + s * 0.6} L${x + s * 0.5} ${y + s * 0.8} L${x + 3} ${y + s * 0.8}Z" fill="#fef3c7"/>` : '';
+        return `<g class="kr-gift${popIn ? ' pop' : ''}" data-i="${i}" style="animation-delay:${popIn ? i * 0.35 : -i * 0.3}s"><rect x="${x}" y="${y}" width="${s}" height="${s * 0.8}" rx="3" fill="${c}"/>
+        <rect x="${x + s / 2 - 3}" y="${y}" width="6" height="${s * 0.8}" fill="${r}"/><rect x="${x}" y="${y + s * 0.3}" width="${s}" height="6" fill="${r}"/>
+        <circle cx="${x + s / 2 - 5}" cy="${y - 3}" r="5" fill="${r}"/><circle cx="${x + s / 2 + 5}" cy="${y - 3}" r="5" fill="${r}"/>${torn}</g>`;
+    }).join('');
     return `<svg viewBox="0 0 240 250" class="kr-tree-svg${t.lights ? ' lit' : ''}">
         <rect x="108" y="200" width="24" height="26" fill="#78350f"/>
         <path d="M92 222 H148 L142 250 H98Z" fill="#b91c1c"/><rect x="88" y="218" width="64" height="8" rx="3" fill="#dc2626"/>
@@ -150,13 +160,15 @@ function krFillCookies() {
 const krEl = document.getElementById('krOv');
 let treeOpen = false;
 registerOverlay(() => treeOpen, closeTree);
-const kr = { pick: 'rood', cheered: false };
+const kr = { pick: 'rood', cheered: false, phase: 'day', tears: [], timers: [] };
+function krLater(fn, ms) { kr.timers.push(setTimeout(fn, ms)); }
 
 function krDone() { return krTree.items.length >= 5 && krTree.star && krTree.lights; }
 
-function krRender(fresh = -1) {
-    document.getElementById('krTree').innerHTML = krTreeSVG(krTree, { fresh });
-    krEl.classList.toggle('kr-dark', krTree.lights);
+function krRender(fresh = -1, opts = {}) {
+    document.getElementById('krTree').innerHTML = krTreeSVG(krTree, { fresh, tears: kr.tears, hideGifts: kr.phase === 'night' && !opts.popIn, ...opts });
+    krEl.classList.toggle('kr-dark', krTree.lights || kr.phase === 'night');
+    krEl.classList.toggle('kr-night', kr.phase === 'night');
     document.querySelectorAll('.kr-pick').forEach(b => b.classList.toggle('sel', b.dataset.k === kr.pick));
     const tog = (id, on, next) => {
         const b = document.getElementById(id);
@@ -167,14 +179,18 @@ function krRender(fresh = -1) {
     tog('krStar', krTree.star, n >= 5 && !krTree.star);
     tog('krGarland', krTree.garland, false);
     tog('krLights', krTree.lights, n >= 5 && krTree.star && !krTree.lights);
+    const wrapped = krTree.presents.filter(g => !g.open).length;
+    tog('krSleep', false, n >= 5 && krTree.star && krTree.lights && !wrapped && kr.phase === 'day');
     document.getElementById('krTray').classList.toggle('next', n === 0);
     document.getElementById('krHint').textContent =
-        n === 0 ? '🔴 Kies een bal en tik op de boom!'
+        kr.phase === 'night' ? '😴 Sssst… de Kerstman komt!'
+        : wrapped ? '🎁 De Kerstman is geweest! Tik op je cadeautjes!'
+        : krTree.presents.length && krTree.presents.every(g => g.open) ? '🎄 Fijne kerst!'
+        : n === 0 ? '🔴 Kies een bal en tik op de boom!'
         : n < 5 ? '🎄 Nog meer versiering!'
         : !krTree.star ? '⭐ Zet de piek erop!'
         : !krTree.lights ? '💡 Doe de lampjes aan!'
-        : krTree.gifts < KR_GIFT_SPOTS.length ? '🎁 Leg er cadeautjes onder!'
-        : '🎄 Wat een mooie kerstboom!';
+        : '🌙 Ga slapen… misschien komt de Kerstman!';
 }
 
 function krCheck() {
@@ -185,6 +201,9 @@ function krCheck() {
 }
 
 function krPlace(e) {
+    if (kr.phase === 'night') return;
+    const gift = e.target.closest && e.target.closest('.kr-gift');
+    if (gift) { krUnwrap(+gift.dataset.i); return; }
     const svg = document.querySelector('#krTree svg');
     if (!svg) return;
     const r = svg.getBoundingClientRect();
@@ -203,6 +222,7 @@ function krPlace(e) {
 }
 
 function krToggle(what) {
+    if (kr.phase !== 'day') return;
     krTree[what] = !krTree[what];
     krSave();
     krRender();
@@ -214,20 +234,75 @@ function krToggle(what) {
     krCheck();
 }
 
-function krGift() {
-    if (krTree.gifts >= KR_GIFT_SPOTS.length) {
-        krTree.gifts = 0;
-        _playWhoosh();
-    } else {
-        krTree.gifts++;
-        [659, 880].forEach((f, k) => setTimeout(() => playTone(f, 0.12, 0.07, 'sine'), k * 90));
+// Go to sleep: the Kerstman flies past in his sleigh and leaves presents under the tree
+function krSleep() {
+    if (kr.phase !== 'day') return;
+    if (krTree.presents.some(g => !g.open)) {
+        bounceEl(document.getElementById('krTree'), 'nope');
+        return;
     }
+    const toys = [];
+    while (toys.length < KR_GIFT_SPOTS.length) {
+        const t = randomPick(KR_TOYS);
+        if (!toys.includes(t)) toys.push(t);
+    }
+    krTree.presents = toys.map(toy => ({ toy, open: false }));
+    kr.tears = [];
     krSave();
+    kr.phase = 'night';
+    krRender();
+    [784, 659, 523, 392].forEach((f, i) => krLater(() => playTone(f, 0.35, 0.06, 'sine'), i * 200));
+    const sleigh = document.getElementById('krSleigh');
+    const santa = document.getElementById('krSanta');
+    krLater(() => {
+        sleigh.classList.remove('fly'); void sleigh.offsetWidth; sleigh.classList.add('fly');
+        // Jingle bells while he flies
+        for (let k = 0; k < 14; k++) krLater(() => playTone(randomPick([1319, 1568, 1760]), 0.08, 0.04, 'sine'), k * 160);
+    }, 800);
+    krLater(() => {
+        santa.classList.add('in');
+        // Ho ho ho
+        [0, 280, 560].forEach(d => krLater(() => { playTone(165, 0.22, 0.12, 'triangle'); playTone(110, 0.22, 0.06, 'sine'); }, d));
+    }, 3200);
+    krLater(() => {
+        krRender(-1, { popIn: true });
+        KR_GIFT_SPOTS.forEach((_, i) => krLater(() => playTone([880, 988, 1175][i], 0.15, 0.07, 'triangle'), i * 350));
+    }, 4300);
+    krLater(() => santa.classList.add('out'), 5800);
+    krLater(krMorning, 6800);
+}
+
+function krMorning() {
+    kr.timers.forEach(clearTimeout);
+    kr.timers = [];
+    kr.phase = 'day';
+    const santa = document.getElementById('krSanta');
+    santa.classList.remove('in', 'out');
+    document.getElementById('krSleigh').classList.remove('fly');
     krRender();
     krRenderRoomTree();
+    [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => playTone(f, 0.25, 0.07, 'triangle'), k * 140));
+}
+
+// Two taps tear the paper, the third opens it
+function krUnwrap(i) {
+    const g = krTree.presents[i];
+    if (!g || g.open) return;
+    kr.tears[i] = (kr.tears[i] || 0) + 1;
+    for (let n = 0; n < 3; n++) setTimeout(() => playFreqSweep(1400 + Math.random() * 400, 600, 0.07, 0.07), n * 60);
+    if (kr.tears[i] < 3) { krRender(); return; }
+    g.open = true;
+    krSave();
+    krRender(-1, { toyNew: i });
+    krRenderRoomTree();
+    const toy = document.querySelector('#krTree .kr-toy.new');
+    if (toy) ovCheer(krEl, toy, ['✨', '⭐', '🎉', '❄️']);
+    [659, 784, 988, 1319].forEach((f, k) => setTimeout(() => playTone(f, 0.12, 0.07, 'sine'), k * 70));
+    if (krTree.presents.every(p => p.open)) setTimeout(playCorrect, 400);
 }
 
 function krClear() {
+    if (kr.phase !== 'day') return;
     krTree = krEmptyTree();
     kr.cheered = false;
     krSave();
@@ -251,7 +326,7 @@ document.getElementById('krTree').addEventListener('pointerdown', (e) => { e.sto
 document.getElementById('krStar').addEventListener('pointerdown', (e) => { e.stopPropagation(); krToggle('star'); });
 document.getElementById('krGarland').addEventListener('pointerdown', (e) => { e.stopPropagation(); krToggle('garland'); });
 document.getElementById('krLights').addEventListener('pointerdown', (e) => { e.stopPropagation(); krToggle('lights'); });
-document.getElementById('krGifts').addEventListener('pointerdown', (e) => { e.stopPropagation(); krGift(); });
+document.getElementById('krSleep').addEventListener('pointerdown', (e) => { e.stopPropagation(); krSleep(); });
 document.getElementById('krClear').addEventListener('pointerdown', (e) => { e.stopPropagation(); krClear(); });
 
 function openTree() {
@@ -263,6 +338,8 @@ function openTree() {
 
 function closeTree() {
     treeOpen = false;
+    // Closed in the middle of the night: the presents are already under the tree
+    if (kr.phase === 'night') krMorning();
     krEl.classList.remove('open');
     _playWhoosh();
 }

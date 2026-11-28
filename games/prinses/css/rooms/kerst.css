@@ -86,6 +86,32 @@
 .kr-tools .tool-btn.on { background: #fef9c3; border-color: #facc15; }
 .kr-tools .tool-btn.next { animation: hintPulse 1.2s ease-in-out infinite; }
 
+/* Presents from the Kerstman: wiggle until opened */
+.kr-gift { transform-box: fill-box; transform-origin: 50% 100%; animation: krWiggle 2.4s ease-in-out infinite; cursor: pointer; }
+@keyframes krWiggle { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-6deg); } 86% { transform: rotate(5deg); } 94% { transform: rotate(-3deg); } }
+.kr-gift.pop { animation: krGiftIn 0.5s ease-out both; }
+@keyframes krGiftIn { from { transform: translateY(-40px) scale(0); } 70% { transform: scale(1.2); } to { transform: none; } }
+.kr-toy { pointer-events: none; }
+.kr-toy.new { transform-box: fill-box; transform-origin: 50% 100%; animation: krToyIn 0.6s ease-out; }
+@keyframes krToyIn { from { transform: scale(0) translateY(20px); } 60% { transform: scale(1.5) translateY(-30px); } to { transform: none; } }
+
+/* The night: moon, the sleigh flying across, the Kerstman next to the tree */
+.kr-moon { position: absolute; right: 8%; top: 4%; width: 70px; height: 70px; border-radius: 50%; opacity: 0; transition: opacity 0.8s; pointer-events: none;
+    background: radial-gradient(circle at 35% 35%, #fefce8, #fde047); box-shadow: 0 0 30px rgba(253, 224, 71, 0.6); }
+.krov.kr-night .kr-moon { opacity: 1; }
+.krov.kr-night .kr-big { cursor: default; }
+.krov.kr-night .kr-tray, .krov.kr-night .kr-tools { opacity: 0.35; pointer-events: none; }
+.kr-sleigh { position: absolute; left: 100%; top: 6%; visibility: hidden; display: flex; align-items: flex-end; font-size: clamp(34px, 7vh, 54px); line-height: 1; pointer-events: none; z-index: 2; }
+.kr-sleigh .sl { position: relative; }
+.kr-sleigh .sl i { position: absolute; left: 22%; bottom: 40%; font-style: normal; font-size: 0.8em; }
+.kr-sleigh.fly { visibility: visible; animation: krSleigh 2.6s linear both; }
+@keyframes krSleigh { from { left: 100%; transform: translateY(30px); } 50% { transform: translateY(-10px); } to { left: -40%; transform: translateY(20px); } }
+.kr-santa { position: absolute; left: 50%; bottom: 0; font-size: clamp(60px, 15vh, 110px); line-height: 1; pointer-events: none; z-index: 2;
+    margin-left: clamp(-380px, -34vh, -210px); opacity: 0; transform: translateY(-200px) scale(0.5); transition: transform 0.7s cubic-bezier(.3, 1.4, .5, 1), opacity 0.4s; }
+.kr-santa.in { opacity: 1; transform: none; animation: krWave 0.8s ease-in-out 0.8s 3; }
+.kr-santa.out { opacity: 0; transform: translateY(-260px) scale(0.5); transition: transform 0.8s ease-in, opacity 0.8s; animation: none; }
+@keyframes krWave { 50% { transform: rotate(-8deg); } }
+
 @media (max-height: 560px) {
     .krov { padding: 6px 10px; gap: 3px; }
     .kr-pick { height: 44px; min-width: 44px; font-size: 24px; }
