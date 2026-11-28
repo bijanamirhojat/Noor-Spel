@@ -106,6 +106,7 @@
     <link rel="stylesheet" href="prinses/css/rooms/basketbal.css">
     <link rel="stylesheet" href="prinses/css/rooms/troetelberen.css">
     <link rel="stylesheet" href="prinses/css/rooms/halloween.css">
+    <link rel="stylesheet" href="prinses/css/rooms/sinterklaas.css">
     <link rel="stylesheet" href="prinses/css/rooms/knopjeskamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/dokterskamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/feestzaal.css">
@@ -730,6 +731,32 @@
                     <button class="tool-btn wide" id="hwNew">🎃 Nieuwe pompoen</button>
                 </div>
                 <button class="scope-close" id="hwClose" aria-label="Sluiten">✖</button>
+            </div>
+
+            <div class="skov" id="skOv">
+                <div class="nails-title">👞 Schoen zetten</div>
+                <div class="sk-count" id="skCount">🎁 0</div>
+                <div class="sk-hint" id="skHint"></div>
+                <div class="sk-stage">
+                    <div class="sk-scene">
+                        <div class="sk-moon"></div>
+                        <div class="sk-hearth"><div class="hole"></div></div>
+                        <div class="sk-stack"></div><div class="sk-roof"></div><div class="sk-floor"></div>
+                        <div class="sk-chimney" id="skChimney"></div>
+                        <div class="sk-horse" id="skHorse">🐎</div>
+                        <div class="sk-drop" id="skDrop">🎁</div>
+                        <div class="sk-shoe" id="skShoe"><div class="sk-shoe-treats" id="skShoeTreats"></div><span class="s">👞</span></div>
+                        <div class="sk-present" id="skPresent" role="button" aria-label="Uitpakken"></div>
+                        <div class="sk-reveal" id="skReveal"></div>
+                    </div>
+                </div>
+                <div class="sk-tray" id="skTray"></div>
+                <div class="sk-tools">
+                    <button class="tool-btn wide" id="skSing">🎵 Liedje zingen</button>
+                    <button class="tool-btn wide" id="skSleep">🌙 Slapen gaan</button>
+                    <button class="tool-btn wide hide" id="skAgain">👞 Nog een keer</button>
+                </div>
+                <button class="scope-close" id="skClose" aria-label="Sluiten">✖</button>
             </div>
 
             <div class="kgov" id="kgOv">
@@ -1424,6 +1451,7 @@
     <script src="prinses/js/rooms/basketbal.js"></script>
     <script src="prinses/js/rooms/troetelberen.js"></script>
     <script src="prinses/js/rooms/halloween.js"></script>
+    <script src="prinses/js/rooms/sinterklaas.js"></script>
     <script src="prinses/js/rooms/knopjeskamer.js"></script>
     <script src="prinses/js/rooms/dokterskamer.js"></script>
     <script src="prinses/js/rooms/feestzaal.js"></script>

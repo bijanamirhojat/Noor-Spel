@@ -79,6 +79,10 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 js/rooms/knopjeskamer.js: paneel vol knopjes; na een paar keer drukken (of met de rode knop) gaat het alarm
                 en is de prinses de brandweer: brand blussen met de slang of een poesje met de ladder uit de boom halen
                 (om en om); het aantal reddingen staat in noor-prinses-brandweer
+                js/rooms/sinterklaas.js: schoen zetten bij de open haard (wortel/hooi/appel/tekening erin, liedje zingen, slapen;
+                's nachts loopt het paard over het dak en valt er een cadeautje door de schoorsteen; 's ochtends uitpakken,
+                de eerste keer altijd een chocoladeletter N); pepernoten strooien, stoomboot in het raam; aantal en de laatste
+                cadeautjes (op de schoorsteenmantel) in noor-prinses-sinterklaas
                 js/rooms/spiegelkamer.js: de kaptafel opent de beautysalon: crème of een groen maskertje smeren, komkommers op de ogen,
                 afvegen met het sponsje; make-up (lippenstift, oogschaduw, wimpers, blush) blijft op de prinses
                 (state.look.lips/shadow/blush/lash, MAKEUP en applyMakeup in js/core.js)
