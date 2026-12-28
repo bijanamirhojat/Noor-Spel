@@ -1,0 +1,87 @@
+/* 🌿 Doolhof (js/rooms/doolhof.js) */
+.room.rm-doolhof .wall {
+    background:
+        radial-gradient(ellipse 120px 34px at 22% 22%, rgba(255, 255, 255, 0.9) 98%, transparent),
+        radial-gradient(ellipse 150px 40px at 76% 14%, rgba(255, 255, 255, 0.9) 98%, transparent),
+        linear-gradient(180deg, #7dd3fc, #e0f2fe 70%, #bbf7d0);
+}
+.room.rm-doolhof .floor { background: radial-gradient(circle, #86efac 3px, transparent 4px) 0 0 / 46px 34px, linear-gradient(180deg, #4ade80, #16a34a); }
+
+/* The gate of hedges, with the unicorn peeking out */
+.mz-gate { width: 300px; height: 300px; }
+.mz-gate > div, .mz-gate > .f { position: absolute; }
+.mz-gate .mz-peek { left: 58px; top: 120px; width: 180px; height: 170px; animation: mzPeek 4s ease-in-out infinite; }
+.mz-gate .mz-peek svg { width: 100%; height: 100%; overflow: visible; }
+@keyframes mzPeek { 0%, 100% { transform: translateX(-26px); } 50% { transform: translateX(10px); } }
+.mz-hedge { background: radial-gradient(circle at 30% 30%, #4ade80 5px, transparent 6px) 0 0 / 26px 26px, radial-gradient(circle at 70% 70%, #14532d 4px, transparent 5px) 0 0 / 26px 26px, #15803d; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.18); }
+.mz-hedge.l { left: 0; top: 50px; width: 76px; height: 250px; border-radius: 26px 26px 8px 8px; }
+.mz-hedge.r { right: 0; top: 50px; width: 76px; height: 250px; border-radius: 26px 26px 8px 8px; }
+.mz-hedge.t { left: 0; top: 0; width: 300px; height: 96px; border-radius: 60px 60px 26px 26px; }
+.mz-gate .f { font-size: 28px; line-height: 1; }
+.mz-gate .f1 { left: 30px; top: 30px; }
+.mz-gate .f2 { left: 140px; top: 14px; }
+.mz-gate .f3 { left: 244px; top: 44px; }
+.mz-gate .f4 { left: 20px; top: 190px; }
+
+.mz-sign { width: 116px; height: 160px; }
+.mz-sign .board { position: relative; z-index: 1; padding: 10px 4px; text-align: center; border-radius: 12px; background: #fef3c7; border: 5px solid #92400e; font-family: 'Fredoka One', cursive; font-size: 28px; color: #92400e; }
+.mz-sign .post { position: absolute; left: 50px; top: 50px; width: 16px; height: 110px; background: #a16207; border-radius: 0 0 6px 6px; }
+.mz-frame .mz-pic { width: 100%; height: 100%; }
+
+.mz-bush { width: 130px; height: 190px; }
+.mz-bush i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4ade80, #15803d); }
+.mz-bush i:nth-child(1) { left: 10px; top: 60px; width: 110px; height: 90px; }
+.mz-bush i:nth-child(2) { left: 24px; top: 26px; width: 82px; height: 70px; }
+.mz-bush i:nth-child(3) { left: 40px; top: 0; width: 50px; height: 46px; }
+.mz-bush .pot { position: absolute; left: 30px; bottom: 0; width: 70px; height: 50px; border-radius: 6px 6px 18px 18px; background: linear-gradient(180deg, #fb923c, #c2410c); }
+.mz-bush .bf { position: absolute; left: 48px; top: 50px; font-size: 32px; opacity: 0; }
+.mz-bush.fly .bf { animation: mzButterfly 2.6s ease-in-out; }
+@keyframes mzButterfly { 0% { opacity: 0; transform: scale(0.3); } 15% { opacity: 1; } 35% { transform: translate(-60px, -70px) rotate(-15deg); } 65% { transform: translate(40px, -130px) rotate(15deg); } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(-30px, -220px); } }
+
+/* ── Tekenen (overlay) ── */
+.mzov {
+    position: absolute; inset: 0; z-index: var(--z-overlay);
+    display: none; flex-direction: column; align-items: center;
+    padding: 10px 12px; gap: 6px; touch-action: none; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 3px, transparent 4px) 0 0 / 54px 54px, linear-gradient(180deg, #a7f3d0, #6ee7b7);
+}
+.mzov.open { display: flex; }
+.mzov .nails-title { color: #166534; }
+.mz-count { position: absolute; left: 16px; top: 12px; font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #166534; background: #fff; border-radius: 999px; padding: 3px 16px; }
+.mz-stage { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: pointer; }
+.mz-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mz-svg * { pointer-events: none; }
+.mz-svg svg { overflow: visible; }
+
+.mz-wall { fill: none; stroke: #16a34a; stroke-width: 22; stroke-linecap: round; }
+.mz-wall.shade { stroke: #14532d; stroke-opacity: 0.55; }
+.mz-wall.top { stroke: #4ade80; stroke-width: 7; stroke-dasharray: 1 17; }
+.mz-line { fill: none; stroke-width: 30; stroke-linecap: round; stroke-linejoin: round; }
+.mz-line.under { stroke: #fff; stroke-width: 42; }
+
+.mz-star { transform-box: fill-box; transform-origin: center; animation: mzStar 1.6s ease-in-out infinite; }
+@keyframes mzStar { 50% { transform: scale(1.18) rotate(8deg); } }
+.mz-star.got { animation: mzGot 0.6s ease-out both; }
+@keyframes mzGot { to { transform: translateY(-60px) scale(1.8); opacity: 0; } }
+
+/* The end of the line calls: go on from here */
+#mzTip .ring { fill: rgba(244, 114, 182, 0.45); transform-box: fill-box; transform-origin: center; animation: mzRing 1.3s ease-out infinite; }
+@keyframes mzRing { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+#mzTip .ring.call { animation: mzRing 0.45s ease-out 3; }
+.mzov.walk #mzTip, .mzov.won #mzTip { display: none; }
+#mzFinger { opacity: 0; }
+
+.mz-face { transition: transform 0.15s ease; }
+.mz-face.left { transform: scaleX(-1); }
+.mzov.walk .mz-face .bob { animation: walkBob 0.36s ease-in-out infinite; }
+.mzov.walk .mz-face .skirt { animation: skirtSway 0.36s ease-in-out infinite alternate; transform-origin: 50px 80px; }
+.mz-uni .utail { animation: tailSwish 1.2s ease-in-out infinite alternate; transform-origin: 34px 50px; }
+.mzov.won .mz-uni, .mzov.won .mz-hop { animation: mzHop 0.6s ease-in-out infinite; }
+@keyframes mzHop { 50% { transform: translateY(-16px); } }
+
+.mz-tools { display: flex; gap: 10px; align-items: center; }
+.mz-sizes { display: flex; gap: 8px; }
+.mz-tools .tool-btn { border-color: #86efac; color: #166534; }
+.mz-tools .tool-btn.sel { border-color: var(--pink-400); }
+.mzov.won #mzNext { animation: hintPulse 1.2s ease-in-out infinite; border-color: var(--pink-400); }
