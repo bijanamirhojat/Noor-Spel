@@ -29,16 +29,21 @@
 .brei-bear { width: 130px; height: 176px; }
 .brei-bearsvg { width: 100%; height: 100%; overflow: visible; display: block; }
 
-.brei-rack { width: 140px; height: 270px; }
+.brei-rack { width: 200px; height: 270px; }
 .brei-rack > div { position: absolute; }
-.brei-rack .pole { left: 63px; top: 0; width: 14px; height: 262px; border-radius: 7px; background: #92400e; }
-.brei-rack .foot { left: 25px; bottom: 0; width: 90px; height: 14px; border-radius: 8px; background: #78350f; }
-.brei-rack .hook { left: 8px; top: 26px; width: 124px; height: 12px; border-radius: 6px; background: #92400e; box-shadow: 0 0 0 0 #000; }
-.brei-rack .it { position: absolute; }
-.brei-rack .it svg { width: 100%; height: 100%; overflow: visible; }
-.brei-rack .it.muts { left: 36px; top: -26px; width: 68px; height: 66px; }
-.brei-rack .it.trui { left: 18px; top: 62px; width: 104px; height: 92px; }
-.brei-rack .it.sjaal { left: 92px; top: 30px; width: 50px; height: 112px; }
+.brei-rack .pole { left: 93px; top: 0; width: 14px; height: 262px; border-radius: 7px; background: #92400e; }
+.brei-rack .foot { left: 50px; bottom: 0; width: 100px; height: 14px; border-radius: 8px; background: #78350f; }
+.brei-rack .hook { left: 4px; top: 26px; width: 192px; height: 12px; border-radius: 6px; background: #92400e; }
+
+/* A place on the rack for each piece (tap: off / on) */
+.brei-spot { transform-origin: 50% 0; }
+.brei-spot svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.brei-spot.muts { width: 90px; height: 88px; }
+.brei-spot.trui { width: 118px; height: 104px; }
+.brei-spot.sjaal { width: 74px; height: 142px; }
+.brei-spot.empty { pointer-events: none; }
+.brei-spot.worn svg { opacity: 0.6; }
+.playfield > .ov-fly { z-index: var(--z-fx); }
 
 /* No jumper over the pyjamas */
 .pj-top svg .brei-trui { display: none; }
@@ -95,6 +100,7 @@
 .brei-fin .item svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.2)); }
 .breiov.given .brei-fin .item { visibility: hidden; }
 .brei-flyitem { width: 130px; height: 150px; }
+.brei-flyitem.small { width: 90px; height: 100px; }
 .brei-flyitem svg { width: 100%; height: 100%; }
 .brei-again { position: absolute; bottom: 22px; left: 50%; margin-left: -60px; width: 120px; display: none; }
 .breiov.given .brei-again { display: block; animation: hintPulse 1.2s ease-in-out infinite; }

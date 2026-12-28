@@ -2,7 +2,9 @@
    Kies tussendoor een andere kleur wol (= streepjes) of brei er een plaatje in (hartje, ster, poesje, de N van Noor).
    Soms valt er een steek: tik erop om hem op te rapen. Is het breiwerk af, dan is het voor de prinses of voor de beer:
    de prinses draagt het echt, overal in het spel (state.look.knit, breiWornSVG vanuit applyLook in js/core.js).
-   Aan de kapstok gaat het weer uit. Alles staat in noor-prinses-breien; werk dat nog niet af is blijft bewaard.
+   Aan de kapstok heeft elk kledingstuk een eigen plekje: tik = ophangen, nog een tik = weer aan (breiToggle).
+   Tik op de kapstok zelf = alles tegelijk. Sluit ze voordat ze kiest, dan hangt het nieuwe breiwerk ook daar.
+   Alles staat in noor-prinses-breien; werk dat nog niet af is blijft bewaard.
 
    Een breiwerk is { w, rows }: rows van onder naar boven, elk een string met één teken per steek (zie BREI_WOOL). */
 const BREI_KEY = 'noor-prinses-breien';
@@ -229,7 +231,11 @@ defineRoom({
             bounceEl(node, 'jump');
             playFreqSweep(300, 500, 0.2, 0.08);
         });
-        addObj('<div class="brei-rack"><div class="pole"></div><div class="foot"></div><div class="hook"></div><div id="breiRackItems"></div></div>', x + 610, 170, x + 590, breiRackTap);
+        addObj('<div class="brei-rack"><div class="pole"></div><div class="foot"></div><div class="hook"></div></div>', x + 575, 170, x + 520, breiRackTap);
+        // Every piece has its own place on the rack
+        [['muts', 632, 98], ['trui', 566, 212], ['sjaal', 690, 206]].forEach(([k, ox, oy]) => {
+            addObj(`<div class="brei-spot ${k}" id="breiSpot-${k}"></div>`, x + ox, oy, x + 520, () => breiToggle([k]));
+        });
         breiRenderRoom();
     }
 });
@@ -237,10 +243,15 @@ defineRoom({
 function breiRenderRoom() {
     const b = document.getElementById('breiRoomBear');
     if (b) b.innerHTML = breiBearSVG(breiSave.bear);
-    const r = document.getElementById('breiRackItems');
-    // On the rack hangs what she made for herself and isn't wearing now
-    if (r) r.innerHTML = Object.keys(BREI_ITEMS).filter(k => breiSave.own[k] && !breiWears(k))
-        .map(k => `<div class="it ${k}">${breiItemSVG(k, breiSave.own[k])}</div>`).join('');
+    // On the rack hangs what she made for herself; a dashed shape while she is wearing it
+    Object.keys(BREI_ITEMS).forEach(k => {
+        const n = document.getElementById('breiSpot-' + k);
+        if (!n) return;
+        const own = breiSave.own[k];
+        n.classList.toggle('empty', !own);
+        n.classList.toggle('worn', !!own && breiWears(k));
+        n.innerHTML = own ? breiItemSVG(k, breiWears(k) ? { w: own.w, rows: [] } : own) : '';
+    });
 }
 function breiWears(k) {
     const knit = state.look.knit || {};
@@ -252,16 +263,31 @@ function breiWear(k, on) {
     state.look.knit = knit;
     if (k === 'muts') state.look.hat = on ? 'knit' : 'crown';
 }
+// Tap on the rack itself: everything off, or everything on again
 function breiRackTap(node) {
     const own = Object.keys(breiSave.own);
-    const worn = own.filter(breiWears);
     if (!own.length) { bounceEl(node, 'wobble'); return; }
-    if (worn.length) worn.forEach(k => breiWear(k, false)); else own.forEach(k => breiWear(k, true));
-    applyLook();
+    const worn = own.filter(breiWears);
+    breiToggle(worn.length ? worn : own);
+}
+
+// Off = it flies to the rack, on = it flies to the princess
+function breiToggle(keys) {
+    keys.filter(k => breiSave.own[k]).forEach(k => {
+        const on = !breiWears(k);
+        const spot = document.getElementById('breiSpot-' + k);
+        const html = `<div class="brei-flyitem small">${breiItemSVG(k, breiSave.own[k])}</div>`;
+        breiWear(k, on);
+        if (on) breiRenderRoom(); else applyLook();
+        playFreqSweep(on ? 400 : 900, on ? 900 : 400, 0.25, 0.08);
+        ovFly(playfield, on ? spot : princessEl(), on ? princessEl() : spot, html, 450).then(() => {
+            applyLook();
+            breiRenderRoom();
+            bounceEl(spot, 'wobble');
+            if (on) burst(state.x, 300, 24);
+        });
+    });
     saveLook();
-    breiRenderRoom();
-    playFreqSweep(worn.length ? 900 : 400, worn.length ? 400 : 900, 0.25, 0.08);
-    burst(state.x, 300, 24);
 }
 
 /* ─────────── Breien (overlay) ─────────── */
@@ -280,7 +306,7 @@ const breiCol = (k) => (brei.rows.length % 2 ? k : breiDef().w - 1 - k);
 function breiLoad(item) {
     const { w } = BREI_ITEMS[item];
     const p = breiSave.wip[item];
-    Object.assign(brei, { item, rows: p ? p.rows.slice() : [brei.wool.repeat(w)], cur: Array(w).fill('.'), k: 0, pic: null, drop: null, sinceDrop: 0, done: false });
+    Object.assign(brei, { item, rows: p ? p.rows.slice() : [brei.wool.repeat(w)], cur: Array(w).fill('.'), k: 0, pic: null, drop: null, sinceDrop: 0, done: false, piece: null });
     breiEl.classList.remove('fin', 'given');
     breiRenderPanel();
     breiLayout();
@@ -592,6 +618,12 @@ function openKnit() {
 
 function closeKnit() {
     knitOpen = false;
+    if (brei.piece && !breiEl.classList.contains('given')) {
+        // Finished, but not given to anyone yet: it goes on the rack
+        if (breiWears(brei.item)) { breiWear(brei.item, false); applyLook(); saveLook(); }
+        breiSave.own[brei.item] = brei.piece;
+        breiStore();
+    }
     brei.finger = null;
     brei.piece = null;
     breiEl.classList.remove('open');
