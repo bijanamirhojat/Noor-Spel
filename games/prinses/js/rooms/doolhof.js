@@ -187,7 +187,7 @@ const mzStage = document.getElementById('mzStage');
 let mazeOpen = false;
 registerOverlay(() => mazeOpen, closeMaze);
 // line = the drawn cells (starts at the princess), cur = where on the line the finger is
-const mz = { m: null, line: [], cur: 0, finger: null, last: null, live: null, phase: 'draw', run: 0, raf: 0, hintT: 0, bonkT: 0, stars: [] };
+const mz = { m: null, line: [], cur: 0, finger: null, last: null, live: null, phase: 'draw', run: 0, raf: 0, bonkT: 0, stars: [] };
 
 function mzNew() {
     const { cols, rows, hard, night } = MZ_SIZES[mzSave.size];
@@ -238,7 +238,6 @@ function mzNew() {
     mzPlaceGirl(s.x - 45, s.y);
     mzRender();
     mzRenderBar();
-    mz.hintT = setTimeout(() => mzShowWay(3), 1200);
 }
 
 function mzLight(x, y) {
@@ -387,16 +386,13 @@ function mzLift(e) {
     mz.live = null;
     if (mazeOpen && mz.phase === 'draw') {
         mzRender();
-        clearTimeout(mz.hintT);
-        mz.hintT = setTimeout(() => mzShowWay(3), 9000);
     }
 }
 window.addEventListener('pointerup', mzLift);
 window.addEventListener('pointercancel', mzLift);
 
-/* A finger shows the next bit, from the last good cell of the line */
+/* Only after a tap on 💡: a finger shows the next bit, from the last good cell of the line */
 function mzStopHint() {
-    clearTimeout(mz.hintT);
     const f = document.getElementById('mzFinger');
     if (f) { f.getAnimations().forEach(a => a.cancel()); }
 }
