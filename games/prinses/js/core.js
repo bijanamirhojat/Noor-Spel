@@ -69,7 +69,7 @@ const state = {
     targetAlt: 0,
     flapT: 0,
     pet: { following: false, x: 200, facing: -1, key: 'hal' },
-    look: { hat: 'crown', back: 'none', face: 'none', hair: 0, neck: null, hairdo: 'long', clip: 'none', sparkle: 'none', lips: 'none', shadow: 'none', blush: 'none', lash: 'none' },
+    look: { hat: 'crown', back: 'none', face: 'none', hair: 0, neck: null, hairdo: 'long', clip: 'none', sparkle: 'none', lips: 'none', shadow: 'none', blush: 'none', lash: 'none', knit: {} },
     partyUntil: 0,
     lastTime: performance.now()
 };
@@ -307,6 +307,7 @@ function princessSVG(prefix) {
                 <circle cx="48" cy="22" r="1.4" fill="#fde047"/><circle cx="62" cy="24" r="1.4" fill="#fde047"/>
             </g>
             <g class="necklace"></g>
+            <g class="knits"></g>
             ${PRINCESS_LAYERS}
             ${HAIR_EXTRAS}
         </g>
@@ -358,6 +359,9 @@ function applyLook() {
         applyMakeup(svg, look);
         const neck = svg.querySelector('.necklace');
         if (neck) neck.innerHTML = necklaceMarkup(look.neck, [35, 60], [50, 86], [65, 60], 2.8);
+        // Her own knitting (js/rooms/breikamer.js)
+        const knits = svg.querySelector('.knits');
+        if (knits) knits.innerHTML = breiWornSVG(look, pre);
         const h = HAIRS[look.hair] || HAIRS[0];
         if (h === 'rainbow') {
             svg.querySelectorAll('.hair').forEach(x => x.setAttribute('fill', `url(#${pre}rb)`));
@@ -386,6 +390,8 @@ function loadLook() {
             if (d.lash === 'on' || d.lash === 'none') state.look.lash = d.lash;
             if (Number.isInteger(d.hair) && d.hair >= 0 && d.hair < HAIRS.length) state.look.hair = d.hair;
             if (d.neck && Array.isArray(d.neck.beads)) state.look.neck = { beads: d.neck.beads.slice(0, 14), pendant: d.neck.pendant || null };
+            state.look.knit = breiClean(d.knit);
+            if (state.look.hat === 'knit' && !state.look.knit.muts) state.look.hat = 'crown';
             if (Number.isInteger(d.dress) && d.dress >= 0 && d.dress < DRESSES.length) state.dressIdx = d.dress;
         }
     } catch (e) {}

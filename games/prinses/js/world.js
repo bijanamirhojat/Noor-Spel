@@ -10,7 +10,7 @@ const WINGS = [
     { key: 'hal',   name: 'Beneden',           icon: '🏰', color: '#f472b6', gems: 12, liftX: 340,
       rooms: ['kasteelhal', 'troonzaal', 'balzaal', 'feestzaal', 'eetkamer', 'eetzaal', 'bakkerij', 'ranjakamer', 'smoothiebar', 'broodjeskamer', 'dierensalon', 'kristalgrot'] },
     { key: 'mooi',  name: 'Mooi maken',        icon: '💅', color: '#a855f7', gems: 10, liftX: 30,
-      rooms: ['spiegelkamer', 'kapsalon', 'badkamer', 'wc', 'nagelsalon', 'juwelierskamer', 'borduurkamer', 'parfumerie', 'glitterkamer', 'fotostudio'] },
+      rooms: ['spiegelkamer', 'kapsalon', 'badkamer', 'wc', 'nagelsalon', 'juwelierskamer', 'borduurkamer', 'breikamer', 'parfumerie', 'glitterkamer', 'fotostudio'] },
     { key: 'speel', name: 'Speelverdieping',   icon: '🧸', color: '#f59e0b', gems: 12, liftX: 30,
       rooms: ['regenboogzaal', 'speelkamer', 'poppenhuis', 'cadeaukamer', 'hartjeskamer', 'lieveheersbeestjes', 'plakboek', 'legokamer', 'dierenkamer', 'mensenkamer', 'troetelberen'] },
     { key: 'sport', name: 'Sport & spel',      icon: '🏅', color: '#10b981', gems: 8, liftX: 30,

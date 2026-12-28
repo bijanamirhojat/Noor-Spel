@@ -1,0 +1,100 @@
+/* 🧶 Breikamer (js/rooms/breikamer.js) */
+.room.rm-breikamer .wall { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 22px, transparent 22px 60px), linear-gradient(180deg, #fce7f3, #fde2c8); }
+.room.rm-breikamer .floor { background: repeating-linear-gradient(90deg, #c08a5b 0 70px, #b07a4c 70px 73px); }
+
+/* A ball of wool in colour --c */
+.brei-ball {
+    position: relative; width: 44px; height: 44px; padding: 0; border: none; border-radius: 50%; flex: none;
+    background:
+        repeating-radial-gradient(circle at 15% 85%, transparent 0 4px, rgba(0, 0, 0, 0.16) 4px 5.5px),
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), transparent 55%), var(--c);
+    box-shadow: inset -4px -5px 8px rgba(0, 0, 0, 0.18), 0 3px 5px rgba(0, 0, 0, 0.18);
+}
+.brei-ball.rainbow { background: repeating-radial-gradient(circle at 15% 85%, transparent 0 4px, rgba(0, 0, 0, 0.16) 4px 5.5px), conic-gradient(#f472b6, #fb923c, #facc15, #4ade80, #38bdf8, #c084fc, #f472b6); }
+
+.brei-shelf { width: 250px; height: 130px; box-sizing: border-box; padding: 9px 8px; display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; align-items: end; row-gap: 14px;
+    border: 7px solid #b45309; border-radius: 10px; background: linear-gradient(#0000 47%, #b45309 47% 53%, #0000 53%), #fef3c7; }
+
+.brei-chair { width: 230px; height: 250px; }
+.brei-chair > div { position: absolute; }
+.brei-chair .back { left: 40px; top: 0; width: 150px; height: 170px; border-radius: 70px 70px 14px 14px; background: radial-gradient(circle, #fff 3px, transparent 4px) 0 0 / 26px 26px, #c084fc; box-shadow: inset 0 0 0 8px #a855f7; }
+.brei-chair .seat { left: 24px; top: 140px; width: 182px; height: 56px; border-radius: 20px; background: #a855f7; }
+.brei-chair .arm { top: 100px; width: 34px; height: 100px; border-radius: 18px; background: #9333ea; }
+.brei-chair .arm.l { left: 10px; }
+.brei-chair .arm.r { right: 10px; }
+.brei-chair .runner { left: 0; top: 178px; width: 230px; height: 60px; border-bottom: 12px solid #92400e; border-radius: 0 0 50% 50%; box-sizing: border-box; }
+.brei-chair .work { left: 56px; top: 74px; width: 120px; height: 100px; }
+.brei-chair .brei-ball.big { position: absolute; left: 186px; top: 196px; width: 56px; height: 56px; }
+
+.brei-bear { width: 130px; height: 176px; }
+.brei-bearsvg { width: 100%; height: 100%; overflow: visible; display: block; }
+
+.brei-rack { width: 140px; height: 270px; }
+.brei-rack > div { position: absolute; }
+.brei-rack .pole { left: 63px; top: 0; width: 14px; height: 262px; border-radius: 7px; background: #92400e; }
+.brei-rack .foot { left: 25px; bottom: 0; width: 90px; height: 14px; border-radius: 8px; background: #78350f; }
+.brei-rack .hook { left: 8px; top: 26px; width: 124px; height: 12px; border-radius: 6px; background: #92400e; box-shadow: 0 0 0 0 #000; }
+.brei-rack .it { position: absolute; }
+.brei-rack .it svg { width: 100%; height: 100%; overflow: visible; }
+.brei-rack .it.muts { left: 36px; top: -26px; width: 68px; height: 66px; }
+.brei-rack .it.trui { left: 18px; top: 62px; width: 104px; height: 92px; }
+.brei-rack .it.sjaal { left: 92px; top: 30px; width: 50px; height: 112px; }
+
+/* No jumper over the pyjamas */
+.pj-top svg .brei-trui { display: none; }
+
+/* ── Breien (overlay) ── */
+.breiov {
+    position: absolute; inset: 0; z-index: var(--z-overlay);
+    display: none; flex-direction: column; align-items: center;
+    padding: 10px 12px; gap: 6px; touch-action: none; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 26px, transparent 26px 70px), linear-gradient(180deg, #fce7f3, #fed7aa);
+}
+.breiov.open { display: flex; }
+.brei-count { position: absolute; left: 16px; top: 12px; font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #9d174d; background: #fff; border-radius: 999px; padding: 3px 16px; }
+.brei-main { flex: 1; min-height: 0; width: 100%; display: flex; gap: 12px; align-items: stretch; }
+
+.brei-wool { display: grid; grid-template-columns: repeat(2, 64px); gap: 10px; align-content: center; }
+.brei-wool .brei-ball { width: 64px; height: 64px; cursor: pointer; touch-action: none; transition: transform 0.15s ease; }
+.brei-wool .brei-ball.sel { transform: scale(1.04); outline: 4px solid #fff; box-shadow: 0 0 0 7px var(--pink-400); }
+
+.brei-stage { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 26px; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 4px #fff; cursor: pointer; touch-action: none; }
+.brei-stage > canvas, .brei-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.brei-stage canvas.row { animation: breiRow 0.18s ease-out; }
+@keyframes breiRow { from { transform: translateY(var(--sh)); } }
+#breiN1, #breiN2 { transition: transform 0.1s ease-out; }
+#breiYarn { fill: none; stroke-width: 7; stroke-linecap: round; }
+#breiBall { position: absolute; right: 22px; bottom: 16px; width: 80px; height: 80px; pointer-events: none; transition: rotate 0.15s ease-out; }
+
+/* A dropped stitch: tap it */
+.brei-drop { position: absolute; display: none; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; border: 5px dashed #ec4899; background: rgba(255, 255, 255, 0.55); padding: 0; cursor: pointer; touch-action: none; animation: breiDrop 0.8s ease-in-out infinite; }
+.brei-drop.show { display: block; }
+.brei-drop::after { content: ''; position: absolute; left: 21px; top: 14px; width: 20px; height: 30px; border: 7px solid var(--c); border-top-color: transparent; border-radius: 50%; }
+@keyframes breiDrop { 50% { transform: scale(1.14) rotate(8deg); } }
+
+.brei-side { width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-top: 50px; }
+.brei-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.brei-row.three { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.brei-row.three .tool-btn { min-width: 48px; padding: 0 4px; }
+.brei-preview { width: 130px; height: 150px; }
+.brei-preview svg { width: 100%; height: 100%; }
+.brei-side .tool-btn { color: #2563eb; }
+
+/* Klaar: voor wie? */
+.brei-fin { position: absolute; inset: 0; z-index: 3; display: none; align-items: center; justify-content: center; gap: 40px; background: linear-gradient(180deg, rgba(252, 231, 243, 0.97), rgba(254, 215, 170, 0.97)); }
+.breiov.fin .brei-fin { display: flex; animation: breiFin 0.3s ease-out; }
+@keyframes breiFin { from { opacity: 0; } }
+.brei-fin .who { width: 250px; height: 400px; display: flex; align-items: flex-end; cursor: pointer; touch-action: none; }
+.brei-fin .who svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.brei-fin #breiBear { height: 320px; align-self: center; margin-top: 60px; }
+.breiov.fin:not(.given) .brei-fin .who { animation: breiWho 1.2s ease-in-out infinite; }
+.breiov.fin:not(.given) .brei-fin #breiBear { animation-delay: -0.6s; }
+@keyframes breiWho { 50% { transform: translateY(-14px); } }
+.brei-fin .item { width: 190px; height: 230px; }
+.brei-fin .item svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.2)); }
+.breiov.given .brei-fin .item { visibility: hidden; }
+.brei-flyitem { width: 130px; height: 150px; }
+.brei-flyitem svg { width: 100%; height: 100%; }
+.brei-again { position: absolute; bottom: 22px; left: 50%; margin-left: -60px; width: 120px; display: none; }
+.breiov.given .brei-again { display: block; animation: hintPulse 1.2s ease-in-out infinite; }

@@ -64,6 +64,9 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 krijgen een getekend lijfje); de afstandsbediening stuurt ze terug in het scherm
                 js/rooms/gymzaal.js: de prinses gymt zelf (state.anim + tween): trampoline met salto, klimtouw met bel,
                 evenwichtsbalk, ringen en radslagen op de mat; daarna drie tienen van de jury; aantal in noor-prinses-gym
+                js/rooms/breikamer.js: zelf breien (heen en weer vegen of tikken = steek voor steek), wol kiezen, plaatje inbreien,
+                gevallen steek oprapen; sjaal, muts of trui (BREI_ITEMS) voor de beer of voor de prinses, die het overal draagt
+                (state.look.knit, breiWornSVG vanuit applyLook); aan de kapstok gaat het uit; in noor-prinses-breien
                 js/rooms/kristalgrot.js: geheime grot onder het kasteel: kristallen die muziek maken, hartjeskristallen,
                 schatkisten uitgraven door de aarde weg te vegen (canvas); gevonden schatten in noor-prinses-grotschatten
                 js/rooms/legokamer.js: bouwen met legosteentjes (kleur kiezen, slepen of tikken; steentjes vallen op elkaar,

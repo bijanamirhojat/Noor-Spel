@@ -70,6 +70,7 @@
     <link rel="stylesheet" href="prinses/css/rooms/dierensalon.css">
     <link rel="stylesheet" href="prinses/css/rooms/kristalgrot.css">
     <link rel="stylesheet" href="prinses/css/rooms/borduurkamer.css">
+    <link rel="stylesheet" href="prinses/css/rooms/breikamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/eetkamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/speelkamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/hartjeskamer.css">
@@ -1384,6 +1385,33 @@
                 <button class="scope-close" id="fdClose" aria-label="Sluiten">✖</button>
             </div>
 
+            <div class="breiov" id="breiOv">
+                <div class="nails-title">🧶 Breien</div>
+                <div class="brei-count" id="breiCount">🧶 0</div>
+                <div class="brei-main">
+                    <div class="brei-wool" id="breiWool"></div>
+                    <div class="brei-stage" id="breiStage">
+                        <canvas id="breiFab"></canvas>
+                        <svg id="breiTools"><path id="breiYarn"/><g id="breiN1"><line x1="0" y1="0" x2="620" y2="0" stroke="#d97706" stroke-width="13" stroke-linecap="round"/><line x1="4" y1="-3" x2="620" y2="-3" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g><g id="breiN2"><line x1="0" y1="0" x2="620" y2="0" stroke="#b45309" stroke-width="13" stroke-linecap="round"/><line x1="4" y1="-3" x2="620" y2="-3" stroke="#fff" stroke-opacity=".4" stroke-width="3"/></g></svg>
+                        <div class="brei-ball" id="breiBall"></div>
+                        <button class="brei-drop" id="breiDrop" aria-label="Steek oprapen"></button>
+                    </div>
+                    <div class="brei-side">
+                        <div class="brei-row three" id="breiItems"></div>
+                        <div class="brei-preview" id="breiPreview"></div>
+                        <div class="brei-row" id="breiPics"></div>
+                        <button class="tool-btn" id="breiUndo" aria-label="Stukje uithalen">↩️</button>
+                    </div>
+                </div>
+                <div class="brei-fin">
+                    <div class="who" id="breiGirl" role="button" aria-label="Voor de prinses"></div>
+                    <div class="item" id="breiFinItem"></div>
+                    <div class="who" id="breiBear" role="button" aria-label="Voor de beer"></div>
+                    <button class="tool-btn brei-again" id="breiAgain" aria-label="Nog iets breien">🧶 ▶️</button>
+                </div>
+                <button class="scope-close" id="breiClose" aria-label="Sluiten">✖</button>
+            </div>
+
             <div class="embroid" id="embroid">
                 <div class="nails-title">🧵 Borduren</div>
                 <div class="spools" id="spools"></div>
@@ -1477,6 +1505,7 @@
     <script src="prinses/js/rooms/nagelsalon.js"></script>
     <script src="prinses/js/rooms/juwelierskamer.js"></script>
     <script src="prinses/js/rooms/borduurkamer.js"></script>
+    <script src="prinses/js/rooms/breikamer.js"></script>
     <script src="prinses/js/rooms/regenboogzaal.js"></script>
     <script src="prinses/js/rooms/speelkamer.js"></script>
     <script src="prinses/js/rooms/poppenhuis.js"></script>
