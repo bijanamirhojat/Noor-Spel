@@ -81,6 +81,10 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 js/rooms/doolhof.js: teken met je vinger een lijn door het heggendoolhof van de prinses naar haar eenhoorn; daarna
                 loopt ze de lijn na en springt op zijn rug. Elk doolhof is nieuw (mzMake), zeven maten (MZ_SIZES; hard = lange
                 doodlopende paden, night = donker met een lichtje), 💡 doet het volgende stukje voor; aantal en maat in noor-prinses-doolhof
+                js/rooms/knikkerbaan.js: teken met je vinger de banen waar de knikker overheen rolt naar het mandje van de eenhoorn;
+                24 levels met drie sterren, en 🎨 vrij bouwen. Het rekenwerk en de levels (KB_LEVELS, elk met een oplossing voor 💡)
+                staan zonder scherm in js/rooms/knikkerbaan-baan.js: kbRide(level, lijnen) rekent een hele rit na;
+                aantal, sterren en het vrije bouwwerk in noor-prinses-knikkerbaan
                 js/rooms/troetelberen.js: in elke andere kamer gluurt een troetelbeer achter een ding vandaan (hideCareBears,
                 plek vanzelf gekozen, anders BEAR_SPOTS); gevonden beren staan op de planken hier en in noor-prinses-troetelberen;
                 alle beren thuis? de 🙈-knop verstopt ze weer

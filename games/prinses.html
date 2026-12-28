@@ -106,6 +106,7 @@
     <link rel="stylesheet" href="prinses/css/rooms/legokamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/schuifkamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/doolhof.css">
+    <link rel="stylesheet" href="prinses/css/rooms/knikkerbaan.css">
     <link rel="stylesheet" href="prinses/css/rooms/basketbal.css">
     <link rel="stylesheet" href="prinses/css/rooms/troetelberen.css">
     <link rel="stylesheet" href="prinses/css/rooms/halloween.css">
@@ -1113,6 +1114,33 @@
                 <button class="scope-close" id="mzClose" aria-label="Sluiten">✖</button>
             </div>
 
+            <div class="kbov" id="kbOv">
+                <div class="kb-top">
+                    <button class="tool-btn" id="kbLevelBtn" aria-label="Levels"></button>
+                    <div class="kb-got" id="kbGot"></div>
+                    <div class="nails-title">🔮 Knikkerbaan</div>
+                    <div class="kb-ink" id="kbInk"><i></i></div>
+                </div>
+                <div class="kb-stage" id="kbStage"></div>
+                <div class="kb-tools">
+                    <button class="tool-btn" id="kbPen" aria-label="Tekenen">🖍️</button>
+                    <button class="tool-btn" id="kbWipe" aria-label="Lijn uitvegen">🧽</button>
+                    <button class="tool-btn" id="kbClear" aria-label="Alles weg">🗑️</button>
+                    <div class="care-sep"></div>
+                    <div class="kb-stuff" id="kbStuff">
+                        <button class="tool-btn" data-kind="tramps" aria-label="Trampoline"><svg viewBox="-30 -20 60 50"><path d="M-20 0l7 12-7 12M20 0l-7 12 7 12" fill="none" stroke="#64748b" stroke-width="5"/><rect x="-28" y="-9" width="56" height="13" rx="6" fill="#0ea5e9"/></svg></button>
+                        <button class="tool-btn" data-kind="bells" aria-label="Belletje">🔔</button>
+                        <button class="tool-btn" data-kind="mills" aria-label="Molen"><svg viewBox="-30 -30 60 60"><rect x="-28" y="-5" width="56" height="10" rx="5" fill="#f472b6"/><rect x="-5" y="-28" width="10" height="56" rx="5" fill="#fb923c"/><circle r="8" fill="#facc15"/></svg></button>
+                        <button class="tool-btn" data-kind="gates" aria-label="Toverpoort">🌀</button>
+                        <div class="care-sep"></div>
+                    </div>
+                    <button class="tool-btn" id="kbHelp" aria-label="Help">💡</button>
+                    <button class="tool-btn" id="kbPlay" aria-label="Rollen">▶️</button>
+                </div>
+                <div class="kb-pick" id="kbPick"></div>
+                <button class="scope-close" id="kbClose" aria-label="Sluiten">✖</button>
+            </div>
+
             <div class="bioov" id="bioOv" data-phase="pop">
                 <div class="nails-title">🎬 Bioscoop</div>
                 <div class="bio-hint" id="bioHint"></div>
@@ -1531,6 +1559,8 @@
     <script src="prinses/js/rooms/legokamer.js"></script>
     <script src="prinses/js/rooms/schuifkamer.js"></script>
     <script src="prinses/js/rooms/doolhof.js"></script>
+    <script src="prinses/js/rooms/knikkerbaan-baan.js"></script>
+    <script src="prinses/js/rooms/knikkerbaan.js"></script>
     <script src="prinses/js/rooms/basketbal.js"></script>
     <script src="prinses/js/rooms/troetelberen.js"></script>
     <script src="prinses/js/rooms/halloween.js"></script>
