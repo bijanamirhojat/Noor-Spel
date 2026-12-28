@@ -74,8 +74,8 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 SL_LEVELS (31 levels, van 1 zet tot de klassieke Huarong Dao), 💡 = slSolve (kortste oplossing);
                 voortgang en sterren in noor-prinses-schuif
                 js/rooms/doolhof.js: teken met je vinger een lijn door het heggendoolhof van de prinses naar haar eenhoorn; daarna
-                loopt ze de lijn na en springt op zijn rug. Elk doolhof is nieuw (mzMake), vier maten (MZ_SIZES), 💡 doet het
-                volgende stukje voor; aantal en maat in noor-prinses-doolhof
+                loopt ze de lijn na en springt op zijn rug. Elk doolhof is nieuw (mzMake), zeven maten (MZ_SIZES; hard = lange
+                doodlopende paden, night = donker met een lichtje), 💡 doet het volgende stukje voor; aantal en maat in noor-prinses-doolhof
                 js/rooms/troetelberen.js: in elke andere kamer gluurt een troetelbeer achter een ding vandaan (hideCareBears,
                 plek vanzelf gekozen, anders BEAR_SPOTS); gevonden beren staan op de planken hier en in noor-prinses-troetelberen;
                 alle beren thuis? de 🙈-knop verstopt ze weer

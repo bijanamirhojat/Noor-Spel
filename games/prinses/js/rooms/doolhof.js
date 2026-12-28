@@ -2,12 +2,16 @@
    hem na, pakt onderweg de sterretjes en springt op de eenhoorn.
    Gemaakt voor een vinger op de iPad: brede paden, de lijn blijft zelf in het midden van het pad, een beetje over
    de heg gaan geeft niet, loslaten mag (verder bij het puntje), teruggaan veegt de lijn uit.
-   Elk doolhof is nieuw (mzMake); er zijn vier maten, en na drie keer goed komt vanzelf de volgende maat.
+   Elk doolhof is nieuw (mzMake); er zijn zeven maten, en na drie keer goed komt vanzelf de volgende maat.
+   Vanaf het kasteel (hard) zijn er lange doodlopende paden en zie je de sterretjes pas als de prinses erlangs loopt.
+   De laatste (night) is donker: alleen rond het puntje van de lijn brandt licht.
    💡 laat een vingertje het volgende stukje voordoen. Aantal en maat staan in noor-prinses-doolhof. */
 const MZ_KEY = 'noor-prinses-doolhof';
 const MZ_SIZES = [
     { icon: '🌱', cols: 5, rows: 4 }, { icon: '🌷', cols: 7, rows: 5 },
-    { icon: '🌳', cols: 8, rows: 6 }, { icon: '🏰', cols: 10, rows: 7 }
+    { icon: '🌳', cols: 8, rows: 6 }, { icon: '🏰', cols: 10, rows: 7, hard: true },
+    { icon: '🐉', cols: 13, rows: 9, hard: true }, { icon: '👑', cols: 15, rows: 10, hard: true },
+    { icon: '🌙', cols: 13, rows: 9, hard: true, night: true }
 ];
 const MZ_PER_SIZE = 3;            // wins before the next size comes by itself
 const MZ_U = 100;                 // drawing units per maze cell
@@ -102,8 +106,34 @@ function mzRoute(m, a, b) {
     return path;
 }
 
-// Not a straight walk, but with side paths left to get lost in
-function mzMake(cols, rows) {
+// How easy it is to get lost: a long way with many long dead ends beside it
+function mzScore(m) {
+    const on = new Set(m.route);
+    let score = m.route.length / 2;
+    m.route.forEach(i => m.links[i].forEach(j => {
+        if (on.has(j)) return;
+        let depth = 0;
+        let layer = [[j, i]];
+        while (layer.length) {
+            depth++;
+            layer = layer.flatMap(([c, from]) => [...m.links[c]].filter(n => n !== from).map(n => [n, c]));
+        }
+        score += Math.min(depth, 12);
+    }));
+    return score;
+}
+
+// Not a straight walk, but with side paths left to get lost in. Hard: the trickiest of a whole pile
+function mzMake(cols, rows, hard) {
+    if (hard) {
+        let best = null;
+        for (let k = 0; k < 30; k++) {
+            const m = mzMake(cols, rows);
+            m.score = mzScore(m);
+            if (!best || m.score > best.score) best = m;
+        }
+        return best;
+    }
     let m;
     for (let k = 0; k < 40; k++) {
         m = mzCarve(cols, rows);
@@ -160,8 +190,8 @@ registerOverlay(() => mazeOpen, closeMaze);
 const mz = { m: null, line: [], cur: 0, finger: null, last: null, live: null, phase: 'draw', run: 0, raf: 0, hintT: 0, bonkT: 0, stars: [] };
 
 function mzNew() {
-    const { cols, rows } = MZ_SIZES[mzSave.size];
-    const m = mzMake(cols, rows);
+    const { cols, rows, hard, night } = MZ_SIZES[mzSave.size];
+    const m = mzMake(cols, rows, hard);
     const w = cols * MZ_U, h = rows * MZ_U;
     Object.assign(mz, { m, line: [m.start], cur: 0, finger: null, last: null, live: null, phase: 'draw' });
     mz.run++;
@@ -180,16 +210,23 @@ function mzNew() {
             randomPick(['#f9a8d4', '#fde047', '#fff', '#c4b5fd'])]);
     }
     const s = mzPos(m, m.start), g = mzPos(m, m.goal);
+    const drawn = '<path class="mz-line under" id="mzLineU"/><path class="mz-line" id="mzLine" stroke="url(#mzRainbow)"/>';
+    // In the dark: a big sheet with a hole of light, that moves along (much cheaper on the iPad than a mask)
+    const dark = `<g id="mzDark"><rect x="${-w * 2}" y="${-h * 2 - 400}" width="${w * 4}" height="${h * 4 + 800}" fill="url(#mzGlow)"/></g>`;
     mzStage.innerHTML = `<svg class="mz-svg" id="mzSvg" viewBox="${-MZ_SIDE} -30 ${w + MZ_SIDE * 2} ${h + 60}">
         <defs><linearGradient id="mzRainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300" spreadMethod="repeat">
             ${['#f472b6', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#a78bfa', '#f472b6'].map((c, i) => `<stop offset="${i / 6}" stop-color="${c}"/>`).join('')}
-        </linearGradient></defs>
+        </linearGradient>
+        <radialGradient id="mzGlow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="260">
+            <stop offset="0" stop-color="#1e1b4b" stop-opacity="0"/><stop offset=".55" stop-color="#1e1b4b" stop-opacity="0.1"/><stop offset="1" stop-color="#1e1b4b"/>
+        </radialGradient></defs>
         <rect x="0" y="0" width="${w}" height="${h}" fill="#fef3c7"/>
         <path d="M${s.x - 40} ${s.y}H40M${w - 40} ${g.y}H${g.x + 40}" stroke="#fef3c7" stroke-width="74" stroke-linecap="round"/>
-        <path class="mz-line under" id="mzLineU"/><path class="mz-line" id="mzLine" stroke="url(#mzRainbow)"/>
+        ${night ? '' : drawn}
         <path d="${walls}" class="mz-wall shade" transform="translate(0 7)"/><path d="${walls}" class="mz-wall"/><path d="${walls}" class="mz-wall top"/>
         ${flowers.map(([x, y, c]) => `<g transform="translate(${x} ${y})"><circle r="8" fill="${c}"/><circle r="3" fill="#f59e0b"/></g>`).join('')}
-        ${mz.stars.map(i => { const p = mzPos(m, i); return `<g transform="translate(${p.x} ${p.y})"><text class="mz-star" data-i="${i}" font-size="44" text-anchor="middle" y="16">⭐</text></g>`; }).join('')}
+        ${mz.stars.map(i => { const p = mzPos(m, i); return `<g transform="translate(${p.x} ${p.y})"><text class="mz-star${hard ? ' hid' : ''}" data-i="${i}" font-size="44" text-anchor="middle" y="16">⭐</text></g>`; }).join('')}
+        ${night ? dark + drawn : ''}
         <g id="mzTip"><circle class="ring" r="30"/><circle r="15" fill="#fff" stroke="#ec4899" stroke-width="6"/></g>
         <g transform="translate(${g.x + 18} ${g.y})"><g class="mz-uni" id="mzUni"><svg x="-70" y="-78" width="140" height="131">${unicornSVG(uniLook, 'mzu')}</svg></g></g>
         <g id="mzGirl"><g class="mz-hop"><g class="mz-face"><svg x="-31" y="-64" width="62" height="99">${princessSVG('mzp')}</svg></g></g></g>
@@ -197,10 +234,16 @@ function mzNew() {
     </svg>`;
     applyLook();
     mzEl.classList.remove('won', 'walk');
+    mzEl.classList.toggle('mz-night', !!night);
     mzPlaceGirl(s.x - 45, s.y);
     mzRender();
     mzRenderBar();
     mz.hintT = setTimeout(() => mzShowWay(3), 1200);
+}
+
+function mzLight(x, y) {
+    const d = document.getElementById('mzDark');
+    if (d) d.setAttribute('transform', `translate(${x} ${y})`);
 }
 
 function mzPlaceGirl(x, y, left) {
@@ -223,7 +266,7 @@ function mzRender() {
     document.getElementById('mzLineU').setAttribute('d', d);
     const tip = document.getElementById('mzTip');
     tip.setAttribute('transform', `translate(${at.x} ${at.y})`);
-    mzEl.classList.toggle('drawing', mz.finger !== null);
+    mzLight(at.x, at.y);
 }
 
 // Screen -> drawing units (the drawing is centred in the svg)
@@ -261,7 +304,7 @@ function mzStep(i) {
     line.push(i);
     mz.cur++;
     playTone(MZ_NOTES[mz.cur % MZ_NOTES.length], 0.1, 0.08, 'triangle');
-    if (mz.stars.includes(i)) setTimeout(() => playTone(1568, 0.15, 0.05, 'sine'), 60);
+    if (mz.stars.includes(i) && !MZ_SIZES[mzSave.size].hard) setTimeout(() => playTone(1568, 0.15, 0.05, 'sine'), 60);
 }
 
 // The finger is at p: follow it if you can walk there from the end of the line in one or two steps
@@ -381,8 +424,8 @@ function mzCheckDone() {
     const pts = mz.line.map(i => mzPos(mz.m, i));
     pts[0].x -= 45;
     pts[pts.length - 1].x -= 50;
-    // Long mazes go a bit faster, so the walk never takes much longer than eight seconds
-    const speed = Math.max(3, pts.length / 8);
+    // Long mazes go a bit faster, so the walk never takes much longer than ten seconds
+    const speed = Math.max(3, pts.length / 10);
     const left = new Set(mz.stars);
     let t0 = 0;
     let stepped = -1;
@@ -392,7 +435,9 @@ function mzCheckDone() {
         const t = Math.min(pts.length - 1, (now - t0) / 1000 * speed);
         const k = Math.min(pts.length - 2, Math.floor(t));
         const a = pts[k], b = pts[k + 1], f = t - k;
-        mzPlaceGirl(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, b.x === a.x ? undefined : b.x < a.x);
+        const gx = a.x + (b.x - a.x) * f, gy = a.y + (b.y - a.y) * f;
+        mzPlaceGirl(gx, gy, b.x === a.x ? undefined : b.x < a.x);
+        mzLight(gx, gy);
         const near = Math.round(t);
         if (near !== stepped) {
             stepped = near;
