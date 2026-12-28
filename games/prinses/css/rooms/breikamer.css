@@ -41,6 +41,13 @@
 .brei-spot.muts { width: 90px; height: 88px; }
 .brei-spot.trui { width: 118px; height: 104px; }
 .brei-spot.sjaal { width: 74px; height: 142px; }
+.brei-rack.bear { width: 124px; height: 180px; }
+.brei-rack.bear .pole { left: 57px; width: 10px; height: 174px; }
+.brei-rack.bear .foot { left: 28px; width: 68px; height: 10px; }
+.brei-rack.bear .hook { left: 2px; top: 16px; width: 120px; height: 9px; }
+.brei-spot.small.muts { width: 60px; height: 58px; }
+.brei-spot.small.trui { width: 74px; height: 66px; }
+.brei-spot.small.sjaal { width: 48px; height: 92px; }
 .brei-spot.empty { pointer-events: none; }
 .brei-spot.worn svg { opacity: 0.6; }
 .playfield > .ov-fly { z-index: var(--z-fx); }
