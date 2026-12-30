@@ -31,7 +31,7 @@
 .throne .back::after {
     content: '👑';
     position: absolute;
-    top: 30px;
+    top: 6px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 48px;

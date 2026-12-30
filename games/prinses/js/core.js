@@ -273,6 +273,24 @@ function princessSVG(prefix) {
                 <path d="M35 144 L48 144 M52 144 L65 144" stroke="#fff" stroke-width="3"/>
                 <circle cx="42" cy="100" r="1.6" fill="#fff"/><circle cx="58" cy="112" r="1.6" fill="#fff"/><circle cx="41" cy="126" r="1.6" fill="#fff"/><circle cx="59" cy="134" r="1.4" fill="#fff"/>
             </g>
+            <g class="sitpose">
+                ${[[37, 'l'], [63, 'r']].map(([x, side]) => `<g class="sp-leg ${side}">
+                    <path class="sp-skin" d="M${x} 102 V123" stroke="#ffd7c2" stroke-width="7.5" stroke-linecap="round"/>
+                    <path class="sp-pj" d="M${x} 102 V118" stroke="#8f9ff0" stroke-width="13"/><path class="sp-pj" d="M${x - 6.5} 118 H${x + 6.5}" stroke="#fff" stroke-width="3"/>
+                    <ellipse class="feet sp-shoe" cx="${x}" cy="126" rx="7.5" ry="5" fill="#ec4899"/></g>`).join('')}
+                <g class="sp-skirt">
+                    <path class="dress" d="M38 78 Q20 84 18 104 Q19 114 28 113 Q38 117 50 109 Q62 117 72 113 Q81 114 82 104 Q80 84 62 78 Z" fill="#f472b6"/>
+                    <path d="M25 103 Q36 91 47 102 M53 102 Q64 91 75 103 M50 88 V107" fill="none" stroke="rgba(0,0,0,0.16)" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M18 105 Q23 116 29 111 Q35 118 41 112 Q46 114 50 108 Q54 114 59 112 Q65 118 71 111 Q77 116 82 105" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="33" cy="89" r="1.8" fill="#fff"/><circle cx="66" cy="88" r="2" fill="#fff"/><circle cx="25" cy="97" r="1.6" fill="#fff"/><circle cx="42" cy="97" r="1.6" fill="#fff"/><circle cx="60" cy="100" r="1.8" fill="#fff"/><circle cx="76" cy="98" r="1.6" fill="#fff"/>
+                </g>
+                <g class="sp-pants">
+                    <path d="M43 83 L37 102 M57 83 L63 102" stroke="#6366f1" stroke-width="18" stroke-linecap="round"/>
+                    <path d="M43 83 L37 102 M57 83 L63 102" stroke="#a5b4fc" stroke-width="16" stroke-linecap="round"/>
+                    <path d="M31 101 Q37 95 43 101 M57 101 Q63 95 69 101" fill="none" stroke="#6366f1" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+                    <circle cx="39" cy="89" r="1.6" fill="#fff"/><circle cx="60" cy="91" r="1.6" fill="#fff"/>
+                </g>
+            </g>
             <path class="dress" d="M38 64 Q50 60 62 64 L63 82 Q50 86 37 82 Z" fill="#f472b6"/>
             <g class="pjt">
                 <path d="M44 63 L50 70 L56 63" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
@@ -295,6 +313,8 @@ function princessSVG(prefix) {
             <circle cx="44" cy="40.6" r="1" fill="#fff"/>
             <circle cx="58" cy="40.6" r="1" fill="#fff"/>
             <path class="mk mk-lash" style="display:none" d="M40.6 40.4 L38.2 38.8 M41.4 39.2 L39.6 37 M42.8 38.7 L42.2 36.4 M59.4 40.4 L61.8 38.8 M58.6 39.2 L60.4 37 M57.2 38.7 L57.8 36.4" stroke="#3b0764" stroke-width="1.1" stroke-linecap="round"/>
+            <g class="lids"><ellipse cx="43" cy="42" rx="4.4" ry="4.8" fill="#ffe4d6"/><ellipse cx="57" cy="42" rx="4.4" ry="4.8" fill="#ffe4d6"/>
+                <path d="M39.4 42 Q43 45.6 46.6 42 M53.4 42 Q57 45.6 60.6 42" fill="none" stroke="#3b0764" stroke-width="1.6" stroke-linecap="round"/></g>
             <circle class="cheek" cx="39" cy="48" r="3.4" fill="#fda4af" opacity=".7"/>
             <circle class="cheek" cx="61" cy="48" r="3.4" fill="#fda4af" opacity=".7"/>
             <path d="M45 50 Q50 55 55 50" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round"/>

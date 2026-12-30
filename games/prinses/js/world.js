@@ -18,7 +18,7 @@ const WINGS = [
     { key: 'feest', name: 'Feestdagen',        icon: '🎄', color: '#dc2626', gems: 5, liftX: 30,
       rooms: ['kerst', 'sinterklaas', 'halloween'] },
     { key: 'toren', name: 'Toren',             icon: '🌙', color: '#6366f1', gems: 12, liftX: 30,
-      rooms: ['slaapkamer', 'ouderslaapkamer', 'babykamer', 'wasruimte', 'werkkamer', 'dokterskamer', 'sterrenkamer', 'elvenkamer', 'torenkamer', 'muziekkamer', 'trofeekamer'] },
+      rooms: ['slaapkamer', 'ouderslaapkamer', 'rustkamer', 'babykamer', 'wasruimte', 'werkkamer', 'dokterskamer', 'sterrenkamer', 'elvenkamer', 'torenkamer', 'muziekkamer', 'trofeekamer'] },
     { key: 'torentje', name: 'Torentje',       icon: '🚩', color: '#ec4899', gems: 4, liftX: 30,
       rooms: ['vlaggentoren', 'duiventil'] }
 ];

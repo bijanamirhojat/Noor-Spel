@@ -17,7 +17,7 @@ defineRoom({
 function sitOnThrone() {
     state.busy = true;
     const p = princessEl();
-    p.classList.add('sitting');
+    p.classList.add('seated');
     state.facing = 1;
     playWin();
     speak('Hoera voor de prinses!');
@@ -26,7 +26,7 @@ function sitOnThrone() {
         setTimeout(() => sparkleShower(roomX('troonzaal') + 150 + i * 125, 20, 30), i * 180);
     }
     setTimeout(() => {
-        p.classList.remove('sitting');
+        p.classList.remove('seated');
         state.busy = false;
     }, 2600);
 }

@@ -636,7 +636,9 @@ function updatePet(dt) {
         }
         if (Math.random() < 0.01) spawnSparkle(pet.x, FEET_Y - 70, { hue: 340, speed: 40, g: -20 });
     }
-    node.style.transform = `translate(${pet.x - 40}px, ${FEET_Y - 66}px)`;
+    // Hop onto the couch next to the princess (js/rooms/rustkamer.js)
+    pet.lift = (pet.lift || 0) + ((pet.perch || 0) - (pet.lift || 0)) * Math.min(1, dt * 7);
+    node.style.transform = `translate(${pet.x - 40}px, ${FEET_Y - 66 - pet.lift}px)`;
     node.classList.toggle('right', pet.facing > 0);
     node.classList.toggle('walking', moving);
 }

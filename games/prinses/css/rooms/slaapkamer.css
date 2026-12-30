@@ -95,6 +95,8 @@
     font-size: 34px;
     pointer-events: none;
     z-index: 13;
+    /* A light edge, so you can also see it in the dark */
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px rgba(255, 255, 255, 0.8));
     animation: zzz 2.2s ease-out forwards;
 }
 

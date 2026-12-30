@@ -376,8 +376,29 @@ h1 {
     to { transform: rotate(3deg); }
 }
 
-.princess.sitting .bob {
-    transform: translateY(-38px);
+/* Sitting on a chair, couch or throne: knees bent, legs dangling over the edge (.sitpose in princessSVG).
+   The seat of the furniture belongs about 72 above FEET_Y. */
+.sitpose, .lids { display: none; }
+.princess.seated .sitpose { display: inline; }
+.sp-pants, .sp-pj, .princess.pj-pants .sp-skirt, .princess.pj-pants .sp-skin { display: none; }
+.princess.pj-pants .sp-pants, .princess.pj-pants .sp-pj { display: inline; }
+.sp-leg.l { transform-origin: 37px 100px; }
+.sp-leg.r { transform-origin: 63px 100px; }
+.princess.seated .sp-leg { animation: legSwing 1.1s ease-in-out infinite alternate; }
+.princess.seated .sp-leg.r { animation-delay: -1.1s; }
+@keyframes legSwing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.princess.seated .skirt, .princess.seated .pjp, .princess.seated .feet:not(.sp-shoe), .princess.seated svg > ellipse { display: none !important; }
+.princess.seated .bob { transform: translateY(16px); }
+/* A long cape or very long hair rests on the seat */
+.princess.seated [data-v="cape"] { transform: scaleY(0.42); transform-origin: 50px 62px; }
+.princess.seated [data-v="rapunzel"] { transform: scaleY(0.6); transform-origin: 50px 36px; }
+/* Dozing off: eyes closed, breathing slowly */
+.princess.dozing .lids { display: inline; }
+.princess.dozing .sp-leg { animation: none; }
+.princess.dozing .bob { animation: dozeBreath 3.2s ease-in-out infinite; }
+@keyframes dozeBreath {
+    0%, 100% { transform: translateY(16px); }
+    50% { transform: translateY(14px); }
 }
 
 .princess.twirl .flip {

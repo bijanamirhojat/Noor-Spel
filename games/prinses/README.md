@@ -85,6 +85,8 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 24 levels met drie sterren, en 🎨 vrij bouwen. Het rekenwerk en de levels (KB_LEVELS, elk met een oplossing voor 💡)
                 staan zonder scherm in js/rooms/knikkerbaan-baan.js: kbRide(level, lijnen) rekent een hele rit na;
                 aantal, sterren en het vrije bouwwerk in noor-prinses-knikkerbaan
+                js/rooms/rustkamer.js: uitrusten: tik op de bank of de stoel en de prinses gaat zitten (.seated in core.css, ook op
+                de troon), valt in slaap (.dozing) en blijft zitten tot je ergens anders tikt
                 js/rooms/troetelberen.js: in elke andere kamer gluurt een troetelbeer achter een ding vandaan (hideCareBears,
                 plek vanzelf gekozen, anders BEAR_SPOTS); gevonden beren staan op de planken hier en in noor-prinses-troetelberen;
                 alle beren thuis? de 🙈-knop verstopt ze weer
