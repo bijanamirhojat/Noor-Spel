@@ -66,6 +66,7 @@
     <link rel="stylesheet" href="prinses/css/rooms/torenkamer.css">
     <link rel="stylesheet" href="prinses/css/rooms/nagelsalon.css">
     <link rel="stylesheet" href="prinses/css/rooms/slaapkamer.css">
+    <link rel="stylesheet" href="prinses/css/rooms/kalender.css">
     <link rel="stylesheet" href="prinses/css/rooms/balzaal.css">
     <link rel="stylesheet" href="prinses/css/rooms/dierensalon.css">
     <link rel="stylesheet" href="prinses/css/rooms/kristalgrot.css">
@@ -1349,6 +1350,21 @@
                 <button class="scope-close" id="partyClose" aria-label="Sluiten">✖</button>
             </div>
 
+            <div class="kalov" id="kalOv">
+                <div class="kal-page" id="kalPage">
+                    <div class="kal-rings"></div>
+                    <div class="kal-head">
+                        <button class="kal-arrow" id="kalPrev" aria-label="Vorige maand">◀</button>
+                        <div class="kal-title" id="kalTitle"></div>
+                        <button class="kal-arrow" id="kalNext" aria-label="Volgende maand">▶</button>
+                    </div>
+                    <div class="kal-grid" id="kalGrid"></div>
+                </div>
+                <button class="kal-leaf" id="kalLeaf" aria-label="Naar vandaag"></button>
+                <div class="kal-tray" id="kalTray"></div>
+                <button class="scope-close" id="kalClose" aria-label="Sluiten">✖</button>
+            </div>
+
             <div class="scrapov" id="scrapOv">
                 <div class="nails-title">📖 Mijn plakboek</div>
                 <div class="scrap-main">
@@ -1560,6 +1576,7 @@
     <script src="prinses/js/rooms/hartjeskamer.js"></script>
     <script src="prinses/js/rooms/ijskamer.js"></script>
     <script src="prinses/js/rooms/slaapkamer.js"></script>
+    <script src="prinses/js/rooms/kalender.js"></script>
     <script src="prinses/js/rooms/pyjama.js"></script>
     <script src="prinses/js/rooms/ouderslaapkamer.js"></script>
     <script src="prinses/js/rooms/werkkamer.js"></script>

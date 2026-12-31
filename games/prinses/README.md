@@ -46,6 +46,9 @@ js/wolken/*.js  wolkenpoort, weermakerij (weer maken), wolkenkasteel (wolkjes ki
 js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) }) + de activiteit
                 js/rooms/pyjama.js: "Klaar voor bed" vanuit de kledingkast in de slaapkamer (uitkleden, opruimen in de wasmand,
                 pyjama aan, naar bed); de pyjama zit in de prinses-SVG (.pjt/.pjp/.pjc) en gaat aan met klassen pj-* op .princess
+                js/rooms/kalender.js: Noors eigen kalender aan de muur van de slaapkamer: de echte datum, een maand per blad, en
+                stickers (KAL_STICKERS: verjaardag, school, BSO, opa en oma, ...) die je op dagen plakt (tik-tik of slepen);
+                feestdagen staan licht voorgedrukt (kalPrinted, Pasen wordt uitgerekend); in noor-prinses-kalender
                 js/rooms/werkkamer.js: computer om op te "werken" (mailtjes beantwoorden, woordjes typen, videobellen); Papa werkt er soms zelf (parentStartWork in js/parents.js)
                 js/rooms/ranjakamer.js: ranja maken (siroopjes kiezen = kleuren mengen, water, roeren, ijs, opdrinken)
                 js/rooms/smoothiebar.js: smoothies maken (fruit + melk/yoghurt in de blender, mixknop ingedrukt houden, inschenken, toppings)
