@@ -24,7 +24,9 @@ const BEAR_SPOTS = {
     zooingang: { obj: 'zi-gate', side: 'l' }, regenboogmakerij: { obj: 'rb-easel', side: 'r' },
     spiraal: { obj: 'sv-comet', side: 'l' }, balzaal: { obj: 'orchestra', side: 'r' },
     spiegelkamer: { obj: 'mirror', side: 'l' }, apenhuis: { obj: 'za-tree', side: 'l' },
-    eenhoornweide: { obj: 'tree', side: 'l' }, breikamer: { obj: 'brei-shelf', side: 'r' }
+    eenhoornweide: { obj: 'tree', side: 'l' }, breikamer: { obj: 'brei-shelf', side: 'r' },
+    // On top of the loft he sits under the buttons in the corner of the screen
+    duiventil: { obj: 'dv-loft', side: 'r' }
 };
 let bearsFound = new Set();
 const bearNodes = {};             // room key -> hidden bear in that room
