@@ -1,41 +1,68 @@
-/* 🛤️ Treinkamer: leg zelf het spoor en laat de trein erover rijden. Het rekenwerk (wat past op wat, waar rijdt de
-   trein) staat in treinkamer-spoor.js.
-   Leggen kan op drie manieren: een stukje uit de bak slepen, erop tikken (dan klikt het vast aan het losse eind, waar
-   het stippelvakje knippert) of met je vinger over het gras tekenen. Stukjes draaien zichzelf zo dat ze passen; tikken
-   draait ze verder, slepen verplaatst ze, van het bord af slepen = weg. Teken je tegen een bestaand spoor aan, dan
-   komt daar een wissel. 🪄 maakt het spoor af.
-   Rijden: is het spoor niet rond, dan rijdt de trein gewoon heen en weer, dus het gaat nooit mis. Bij een station
-   stappen dieren in en bij het volgende station uit (💖). Bouwen mag ook terwijl hij rijdt, behalve onder de trein.
-   Tik op een wissel = omzetten, tik op de trein = toeteren.
-   Het spoor, het aantal wagons en de weggebrachte dieren staan in noor-prinses-trein. */
+/* 🛤️ Treinkamer: trek met je vinger een lijn over het gras en het spoor klikt er stukje voor stukje onder. Laat je
+   los, dan maakt het spoor zichzelf rond en rijdt de trein weg. Gemaakt voor een vierjarige: er is maar één ding om te
+   doen, elke krabbel wordt een goed spoor en niets kan kapot. Een nieuwe lijn is een nieuw spoor; over jezelf heen
+   tekenen wordt een brug. Het rekenwerk staat in treinkamer-spoor.js.
+   Uit de bak zet je leuke dingen op het spoor (slepen, of tikken: dan springt het er zelf op): een station waar dieren
+   in- en uitstappen (💖), een tunnel, een overweg, een regenboogpoort en turbo. Ze blijven bij een nieuw spoor bestaan.
+   Van het spoor af slepen = weg. Tik op de trein = toeteren.
+   Spoor, dingen, wagons en weggebrachte dieren staan in noor-prinses-trein. */
 const TN_KEY = 'noor-prinses-trein';
-const TN_TRAY = ['recht', 'bocht', 'wissel', 'kruis', 'station', 'brug', 'tunnel', 'overweg', 'verf', 'turbo'];
 const TN_PAINT = ['#ef4444', '#3b82f6', '#f59e0b', '#22c55e', '#ec4899', '#8b5cf6', '#14b8a6'];
 const TN_ANIMALS = ['🐰', '🐻', '🦊', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐶', '🐱', '🐹'];
-const TN_SPEED = 165;
-const TN_FAST = 330;
-const tnSave = { n: 0, cars: 4, ps: [] };
+const TN_SPEED = 135;
+const TN_FAST = 270;
+const TN_MAX_THINGS = 8;
+// line = the circle, square by square; things = [kind, number of the square in the line]
+const tnSave = { n: 0, cars: 4, drawn: false, line: [], things: [] };
 
-// The first time there is a circle with two holes in it: she sees at once what to do
-function tnFirst() {
-    return tnSample({ loops: [[[2, 1], [7, 1], [7, 6], [2, 6]]], extra: { '4,1': 'station', '5,6': 'tunnel' } })
-        .filter(p => !(p.x === 7 && p.y === 4) && !(p.x === 2 && p.y === 6));
-}
 (function tnLoad() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(TN_KEY)); } catch (e) {}
-    if (!d || !Array.isArray(d.ps)) { tnSave.ps = tnFirst(); return; }
+    d = d || {};
     tnSave.n = Math.max(0, parseInt(d.n, 10) || 0);
     tnSave.cars = Math.min(TN_MAX_CARS, Math.max(2, parseInt(d.cars, 10) || 4));
-    d.ps.forEach(q => {
-        if (!Array.isArray(q) || !Object.hasOwn(TN_KINDS, q[0]) || !q.slice(1).every(Number.isInteger)) return;
-        const [k, x, y, r, s] = q;
-        if (tnInside(x, y) && !tnFind(tnSave.ps, x, y) && r >= 0 && r < TN_KINDS[k].turns) tnSave.ps.push({ k, x, y, r, s: s === 1 ? 1 : 0 });
-    });
+    tnSave.drawn = d.drawn === true;
+    const line = Array.isArray(d.line) && d.line.every(c => Array.isArray(c) && c.every(Number.isInteger) && tnInside(c[0], c[1])) ? d.line.map(([x, y]) => ({ x, y })) : [];
+    const round = line.length > 3 && line.every((c, i) => tnDir(c, line[(i + 1) % line.length]) !== undefined);
+    const ps = round ? tnTrack(line, true) : [];
+    // Whatever is wrong with it (or from an older version): start with a circle that is ready to go
+    if (round && ps.every(p => tnSides(p).every(side => tnNext(ps, p, side)))) {
+        tnSave.line = line;
+        tnSave.things = (Array.isArray(d.things) ? d.things : []).filter(q => Array.isArray(q) && TN_THINGS.includes(q[0]) && Number.isInteger(q[1])).slice(0, TN_MAX_THINGS);
+    } else {
+        tnSave.line = tnClose([[1, 1], [2, 1], [3, 1], [4, 1], [4, 2], [4, 3]].map(([x, y]) => ({ x, y })));
+        tnSave.things = [['station', 1], ['tunnel', 7]];
+    }
 })();
 function tnStore() {
-    try { localStorage.setItem(TN_KEY, JSON.stringify({ n: tnSave.n, cars: tnSave.cars, ps: tnSave.ps.map(p => [p.k, p.x, p.y, p.r, p.s || 0]) })); } catch (e) {}
+    try { localStorage.setItem(TN_KEY, JSON.stringify({ n: tnSave.n, cars: tnSave.cars, drawn: tnSave.drawn, line: tnSave.line.map(c => [c.x, c.y]), things: tnSave.things })); } catch (e) {}
 }
+
+// The track with everything on it. A thing whose square is no longer straight looks for another one
+let tnPieces = [];
+function tnLay() {
+    const ps = tnTrack(tnSave.line, true);
+    // The station first: that is where the animals are
+    tnSave.things.sort((a, b) => (b[0] === 'station') - (a[0] === 'station')).forEach(q => {
+        const c = tnSave.line[q[1]];
+        let p = c && tnFind(ps, c.x, c.y);
+        if (!p || p.k !== 'recht') {
+            const free = ps.filter(o => o.k === 'recht');
+            if (!free.length) return;
+            // Not right next to another thing, if possible
+            const alone = free.filter(o => tnSides(o).every(side => !TN_THINGS.includes(tnNext(ps, o, side).k)));
+            p = randomPick(alone.length ? alone : free);
+            q[1] = tnSave.line.findIndex(o => tnSame(o, p));
+        }
+        const old = tnFind(tnPieces, p.x, p.y);
+        p.k = q[0];
+        p.thing = q;
+        if (p.k === 'station') p.pax = old && old.pax || tnNewPax();
+        if (old && old.k === p.k) Object.assign(p, { duck: old.duck, shut: old.shut });
+    });
+    tnPieces = ps;
+}
+function tnNewPax() { return shuffle(TN_ANIMALS.slice()).slice(0, 2); }
 
 /* ─────────── Tekeningen ───────────
    Every piece is drawn around (0, 0) as it lies when r = 0; tnPieceSVG turns it. */
@@ -57,13 +84,6 @@ const tnBarrier = (y) => `<g transform="translate(-26 ${y})"><g class="tn-arm"><
 function tnBase(p) {
     switch (p.k) {
     case 'bocht': return TN_ART.bendBed + TN_ART.bendSleepers + TN_ART.bendRails;
-    case 'wissel': {
-        // The bend of a switch goes from the left to below: a mirrored bend
-        const bend = (part) => `<g transform="scale(-1 1)">${part}</g>`;
-        return TN_ART.bed + bend(TN_ART.bendBed) + TN_ART.sleepers + bend(TN_ART.bendSleepers) + TN_ART.rails + bend(TN_ART.bendRails)
-            + (p.s ? '<path class="tn-way" d="M-40 0A44 44 0 0 1 0 34"/><path class="tn-way" d="M-11 25L0 37L11 25"/>' : '<path class="tn-way" d="M-40 0H34"/><path class="tn-way" d="M25 -11L37 0L25 11"/>');
-    }
-    case 'kruis': return TN_ACROSS + TN_STRAIGHT + '<rect x="-7" y="-7" width="14" height="14" rx="4" fill="#94a3b8"/>';
     case 'brug': return `${TN_ACROSS}<rect x="-50" y="-34" width="100" height="74" fill="#1e293b" opacity=".18"/>${tnDeck(-50, 100)}`;
     case 'station': return TN_STRAIGHT + '<rect x="-49" y="-49" width="98" height="24" rx="5" fill="#f5f5f4" stroke="#a8a29e" stroke-width="2"/><path d="M-46 -29H46" stroke="#facc15" stroke-width="4" stroke-dasharray="8 4"/>';
     case 'overweg': return `<rect x="-21" y="-50" width="42" height="100" rx="8" fill="#64748b"/><path d="M0 -48V48" stroke="#fff" stroke-width="4" stroke-dasharray="9 8"/>${TN_ART.sleepers.replace(/#8b5a2b/g, '#94a3b8')}${TN_ART.rails}`;
@@ -106,25 +126,23 @@ function tnUpright(p, over) {
     return '';
 }
 const TN_SPOTS = [[-33, -42], [0, -42]];
-const tnSpin = (r) => `rotate(${r % 4 * 90})${r > 3 ? ' scale(1 -1)' : ''}`;
 function tnPieceSVG(p, over) {
-    return `<g transform="${tnSpin(p.r)}">${over ? tnCover(p) : tnBase(p)}</g>${tnUpright(p, over)}`;
+    return `<g transform="rotate(${p.r * 90})">${over ? tnCover(p) : tnBase(p)}</g>${tnUpright(p, over)}`;
 }
 const tnMid = (n) => (n + 0.5) * TN_C;
 
 // Grass, trees and flowers; the same square always has the same thing, and track simply replaces it
 function tnGrassSVG(ps) {
+    const flower = (fx, fy, c) => `<g transform="translate(${fx} ${fy})"><circle r="6" fill="${c}"/><circle r="2.5" fill="#f59e0b"/></g>`;
+    const pond = '<ellipse rx="37" ry="26" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="5"/><path d="M-18 -4q6 -6 12 0M4 8q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+    const animal = (e) => `<text font-size="46" text-anchor="middle" y="16">${e}</text>`;
+    const things = [
+        tnTree(-14, -6, 1.15) + tnTree(20, 14, 0.85), flower(-20, -12, '#f9a8d4') + flower(6, 16, '#fff') + flower(24, -16, '#fde047'),
+        animal('🐄'), tnTree(8, 0, 1.2) + flower(-26, 20, '#fff'), pond, flower(14, 10, '#c4b5fd') + flower(-24, 18, '#fde047') + flower(-6, -20, '#f9a8d4'), animal('🐑')
+    ];
     const out = [];
     for (let y = 0; y < TN_H; y++) for (let x = 0; x < TN_W; x++) {
-        if (tnFind(ps, x, y)) continue;
-        const h = (x * 73 + y * 151 + x * y * 31) % 23;
-        const flower = (fx, fy, c) => `<g transform="translate(${fx} ${fy})"><circle r="6" fill="${c}"/><circle r="2.5" fill="#f59e0b"/></g>`;
-        const what = h < 5 ? tnTree(-14, -6, 1.15) + (h % 2 ? tnTree(20, 14, 0.85) : flower(24, 20, '#fff'))
-            : h < 9 ? flower(-20, -12, '#f9a8d4') + flower(6, 16, '#fff') + flower(24, -16, '#fde047')
-            : h === 9 || h === 10 ? '<ellipse rx="36" ry="25" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="5"/><path d="M-18 -4q6 -6 12 0M4 8q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-            : h === 11 ? '<text font-size="42" text-anchor="middle" y="15">🐄</text>' : h === 12 ? '<text font-size="38" text-anchor="middle" y="13">🐑</text>'
-            : h < 16 ? flower(14, 10, '#c4b5fd') + flower(-24, 18, '#fde047') : h < 19 ? tnTree(10, 0, 0.9) : '';
-        if (what) out.push(`<g transform="translate(${tnMid(x)} ${tnMid(y)})">${what}</g>`);
+        if (!tnFind(ps, x, y)) out.push(`<g transform="translate(${tnMid(x)} ${tnMid(y)})">${things[(x * 3 + y * 5 + (x * y) % 3) % 7]}</g>`);
     }
     return out.join('');
 }
@@ -141,7 +159,7 @@ defineRoom({
     key: 'treinkamer',
     name: 'Treinkamer',
     icon: '🛤️',
-    say: 'De treinkamer! Leg zelf het spoor!',
+    say: 'De treinkamer! Teken zelf het spoor!',
     build(x) {
         place(el('<div class="tn-shelf"></div>'), x, 118);
         // A little train on the shelf, all along the wall
@@ -152,6 +170,7 @@ defineRoom({
         // Her own track, on the table
         tnTableNode = addObj(`<div class="tn-table"><div class="top"><svg viewBox="0 0 ${TN_W * TN_C} ${TN_H * TN_C}"></svg></div><div class="leg l"></div><div class="leg r"></div>
             <div class="tap-hint" style="left:165px;top:-48px">👇</div></div>`, x + 220, 180, x + 600, openTrains);
+        tnLay();
         tnMini();
         addObj(`<div class="tn-sign"><div class="board">💖 <b id="tnRoomCount">${tnSave.n}</b></div><div class="post"></div></div>`, x + 70, 270, x + 130, (node) => {
             bounceEl(node, 'jump');
@@ -163,12 +182,12 @@ defineRoom({
         });
     }
 });
+const tnStart = () => tnPieces.find(p => p.k === 'station') || tnPieces[0];
 function tnMini() {
-    if (!tnTableNode) return;
-    const at = (over) => tnSave.ps.map(p => `<g transform="translate(${tnMid(p.x)} ${tnMid(p.y)})">${tnPieceSVG(p, over)}</g>`).join('');
-    const t = tnSave.ps.length && tnSeat(tnSave.ps, tnSave.ps.find(p => p.k === 'station') || tnSave.ps[0], tnSave.cars);
-    const cars = t ? Array.from({ length: t.n }, (_, i) => { const c = tnCar(t, i); return `<g transform="translate(${c.x} ${c.y}) rotate(${c.a})">${tnCarSVG(i, TN_PAINT[i])}</g>`; }).join('') : '';
-    tnTableNode.querySelector('svg').innerHTML = `${tnGrassSVG(tnSave.ps)}${at(false)}${cars}${at(true)}`;
+    const at = (over) => tnPieces.map(p => `<g transform="translate(${tnMid(p.x)} ${tnMid(p.y)})">${tnPieceSVG(p, over)}</g>`).join('');
+    const t = tnSeat(tnPieces, tnStart(), tnSave.cars);
+    const cars = Array.from({ length: t.n }, (_, i) => { const c = tnCar(t, i); return `<g transform="translate(${c.x} ${c.y}) rotate(${c.a})">${tnCarSVG(i, TN_PAINT[i])}</g>`; }).join('');
+    tnTableNode.querySelector('svg').innerHTML = `${tnGrassSVG(tnPieces)}${at(false)}${cars}${at(true)}`;
 }
 
 /* ─────────── Overlay ─────────── */
@@ -176,73 +195,48 @@ const tnEl = document.getElementById('tnOv');
 const tnStage = document.getElementById('tnStage');
 let trainsOpen = false;
 registerOverlay(() => trainsOpen, closeTrains);
-/* t = the train (see treinkamer-spoor.js), cars = its carriages on screen, drag = piece or train under the finger,
-   draw = squares the finger went over, last = the piece laid last (the next one goes there), undo = track before 🗑️ */
-const tn = { t: null, cars: [], going: false, v: 0, wait: 0, boost: 0, raf: 0, last: 0, finger: null, drag: null, draw: null, from: null,
-    newest: null, undo: null, wipe: false, round: false, chug: 0, puff: 0, beat: 0, fx: [], colors: [], pax: [], run: 0 };
+/* t = the train (see treinkamer-spoor.js), cars = its carriages on screen, line = the line being drawn,
+   drag = the thing under the finger, home = the circle is closing itself */
+const tn = { t: null, cars: [], going: false, v: 0, wait: 0, boost: 0, raf: 0, last: 0, finger: null, drag: null, line: null, from: null,
+    home: false, chug: 0, beat: 0, fx: [], colors: [], pax: [], run: 0 };
 const tnId = (id) => document.getElementById(id);
 const tnNode = (html) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = html; return g; };
 
 function tnDrawBoard() {
     const w = TN_W * TN_C, h = TN_H * TN_C;
-    tnStage.innerHTML = `<svg class="tn-svg" id="tnSvg" viewBox="-12 -12 ${w + 24} ${h + 24}">
-        <rect x="-12" y="-12" width="${w + 24}" height="${h + 24}" rx="26" fill="#b45309"/><rect width="${w}" height="${h}" rx="16" fill="#86efac"/>
+    tnStage.innerHTML = `<svg class="tn-svg" id="tnSvg" viewBox="-10 -10 ${w + 20} ${h + 20}">
+        <rect x="-10" y="-10" width="${w + 20}" height="${h + 20}" rx="22" fill="#b45309"/><rect width="${w}" height="${h}" rx="14" fill="#86efac"/>
         <path d="${Array.from({ length: TN_W * TN_H }, (_, i) => (i % TN_W + Math.floor(i / TN_W)) % 2 ? '' : `M${i % TN_W * TN_C} ${Math.floor(i / TN_W) * TN_C}h100v100h-100z`).join('')}" fill="#bbf7d0" opacity=".55"/>
         <g id="tnGrass"></g><g id="tnBases"></g><g id="tnGhost"></g><g id="tnLow"></g><g id="tnCovers"></g><g id="tnHigh"></g><g id="tnFx"></g></svg>`;
-    tnRender();
+    tnRender(tnPieces);
     tnPark();
 }
 
-function tnRender() {
-    const ps = tnSave.ps;
+// fresh = the pieces that pop up
+function tnRender(ps, fresh = []) {
     tnId('tnGrass').innerHTML = tnGrassSVG(ps);
-    ps.forEach(p => { if (p.k === 'station' && !p.pax) p.pax = tnNewPax(); });
     [['tnBases', false], ['tnCovers', true]].forEach(([id, over]) => {
         tnId(id).innerHTML = ps.map((p, i) => {
             const svg = over && !tnCover(p) && !tnUpright(p, over) ? '' : tnPieceSVG(p, over);
-            return svg && `<g transform="translate(${tnMid(p.x)} ${tnMid(p.y)})"><g class="tn-piece${p.fresh ? ' pop' : ''}" data-i="${i}">${svg}</g></g>`;
+            return svg && `<g transform="translate(${tnMid(p.x)} ${tnMid(p.y)})"><g class="tn-piece${fresh.some(c => tnSame(c, p)) ? ' pop' : ''}" data-i="${i}">${svg}</g></g>`;
         }).join('');
     });
     ps.forEach((p, i) => {
         p.nodes = [...tnStage.querySelectorAll(`.tn-piece[data-i="${i}"]`)];
-        p.fresh = false;
         if (p.k === 'overweg') tnGate(p, true);
     });
-    tnGhosts();
-}
-function tnNewPax() { return shuffle(TN_ANIMALS.slice()).slice(0, 2); }
-
-// The square where the next piece will click on
-function tnNextSpot() {
-    const ends = tnEnds(tnSave.ps).filter(e => e.free);
-    return ends.filter(e => e.p === tn.newest).pop() || ends[ends.length - 1] || null;
-}
-function tnGhosts() {
-    const g = tnId('tnGhost');
-    if (!g) return;
-    const d = tn.drag, e = tnNextSpot();
-    const cell = (x, y, html) => `<g transform="translate(${tnMid(x)} ${tnMid(y)})">${html}</g>`;
-    if (d && d.over) { g.innerHTML = cell(d.over.x, d.over.y, `<rect class="tn-over" x="-48" y="-48" width="96" height="96" rx="14"/><g opacity=".6">${tnPieceSVG({ ...d.over, pax: null })}</g>`); return; }
-    if (d || tn.draw || !e) { g.innerHTML = ''; return; }
-    // A hole between two ends shows which piece fits in it
-    const sides = tnWaiting(tnSave.ps, e.x, e.y);
-    const q = sides.length > 1 && tnFromSides(sides);
-    g.innerHTML = cell(e.x, e.y, `<g class="tn-hole">${q ? `<g opacity=".38">${tnPieceSVG({ ...q, s: 0 })}</g>` : ''}<rect x="-44" y="-44" width="88" height="88" rx="16"/></g>`);
 }
 
 /* ─── De trein neerzetten en tekenen ─── */
-function tnPark(p) {
-    if (tn.going || !tnId('tnLow')) return;
-    const ps = tnSave.ps, old = tn.t && tn.t.legs.length && tnPoint(tn.t, tn.t.s).leg.p;
-    const at = p || (old && tnFind(ps, old.x, old.y)) || ps.find(q => q.k === 'station') || ps[0];
-    tn.t = at ? tnSeat(ps, at, tnSave.cars) : null;
+function tnPark() {
+    tn.t = tnSeat(tnPieces, tnStart(), tnSave.cars);
     tn.v = 0;
     tnMakeCars();
-    // Closed the circle? Then a glitter runs all along it
-    const round = !!at && tnRound(ps, at);
-    if (round && !tn.round) tnCheerRound(at);
-    tn.round = round;
     tnButtons();
+}
+function tnClearCars() {
+    [...tnId('tnLow').children, ...tnId('tnHigh').children].forEach(n => n.remove());
+    tn.cars = [];
 }
 
 function tnMakeCars() {
@@ -278,10 +272,9 @@ function tnPlaceCars() {
 
 /* ─── Rijden ─── */
 function tnGo() {
-    if (tn.going) { tnStop(); return; }
-    if (!tn.t) { tnMagic(); return; }
+    if (tn.going) return;
     tn.going = true;
-    Object.assign(tn, { v: 0, wait: 0.5, boost: 0, last: 0, chug: 0 });
+    Object.assign(tn, { v: 0, wait: 0.4, boost: 0, last: 0, chug: 0 });
     tnToot();
     tnButtons();
     cancelAnimationFrame(tn.raf);
@@ -293,12 +286,12 @@ function tnStop() {
     tn.fx.forEach(f => f.node.remove());
     tn.fx = [];
     tn.run++;
-    if (tn.t) tn.t.dir = 1;
     // Someone halfway a hop? Then they are simply there
     tn.cars.forEach((c, i) => { if (i) c.rider.textContent = tn.pax[i] || ''; });
-    tnSave.ps.forEach(p => { if (p.pax) tnShowPax(p); });
-    tnSave.ps.forEach(p => { if (p.k === 'overweg') { p.shut = false; tnGate(p); } });
-    tnStore();
+    tnPieces.forEach(p => {
+        if (p.pax) tnShowPax(p);
+        if (p.k === 'overweg') { p.shut = false; tnGate(p); }
+    });
     tnButtons();
 }
 
@@ -308,45 +301,31 @@ function tnLoop(now) {
     tn.last = now;
     if (tn.wait > 0) tn.wait -= dt; else tnMove(dt);
     tnPlaceCars();
-    tnSave.ps.forEach(p => { if (p.k === 'overweg') tnWatch(p); });
+    tnPieces.forEach(p => { if (p.k === 'overweg') tnWatch(p); });
     tnFlights(dt);
     tn.raf = requestAnimationFrame(tnLoop);
 }
 
-const tnRoom = (t) => t.dir > 0 ? tnFinish(t) - tnNose(t) : tnTail(t) - tnBegin(t);
 function tnMove(dt) {
-    const { t } = tn, ps = tnSave.ps;
+    const { t } = tn;
     tn.boost = Math.max(0, tn.boost - dt);
-    let v = Math.min(tn.boost ? TN_FAST : TN_SPEED, tn.v + 260 * dt);
-    if (!tn.boost && tn.v > TN_SPEED) v = Math.max(TN_SPEED, tn.v - 200 * dt);
-    const brake = (d) => { v = Math.min(v, Math.sqrt(900 * Math.max(0, d)) + 14); };
+    let v = Math.min(tn.boost ? TN_FAST : TN_SPEED, tn.v + 220 * dt);
+    if (!tn.boost && tn.v > TN_SPEED) v = Math.max(TN_SPEED, tn.v - 160 * dt);
     // The middle of the train stops at the platform
     const mid = t.s - (t.n - 1) * TN_GAP / 2;
-    const halt = t.n > 1 && t.legs.filter(l => l.p.k === 'station' && !l.served).map(l => ({ l, d: (l.s0 + l.len / 2 - mid) * t.dir }))
-        .filter(h => h.d > -4).sort((a, b) => a.d - b.d)[0];
-    if (halt) brake(halt.d);
-    if (tnRoom(t) < 90 && !tnAhead(ps, t, t.dir)) brake(tnRoom(t));
-    let d = v * dt;
-    if (halt && d >= halt.d - 1) { t.s += halt.d * t.dir; tn.v = 0; tnHalt(halt.l); return; }
-    while (tnRoom(t) < d && tnGrow(ps, t, t.dir)) if (ps.some(p => p.k === 'wissel')) tnWays();
-    const end = tnRoom(t) <= d;
-    d = Math.max(0, Math.min(d, tnRoom(t)));
-    const s0 = t.s;
-    t.s += d * t.dir;
+    const halt = t.legs.filter(l => l.p.k === 'station' && !l.served).map(l => ({ l, d: l.s0 + l.len / 2 - mid })).filter(h => h.d > -4)[0];
+    if (halt) v = Math.min(v, Math.sqrt(700 * Math.max(0, halt.d)) + 12);
+    const d = v * dt;
+    if (halt && d >= halt.d - 1) { t.s += halt.d; tn.v = 0; tnHalt(halt.l); return; }
+    while (tnFinish(t) - tnNose(t) < d) tnGrow(tnPieces, t);
+    const before = t.s;
+    t.s += d;
     tn.v = v;
-    tnPassing(s0);
-    if (end) {
-        // No more track: a station here still counts, and then back the other way
-        const st = t.n > 1 && t.legs.find(l => l.p.k === 'station' && !l.served);
-        tn.v = 0;
-        t.dir *= -1;
-        if (st) tnHalt(st); else { tn.wait = 0.7; tnToot(); }
-        return;
-    }
+    tnPassing(before);
     tnTrim(t);
     tn.chug -= d;
     if (tn.chug <= 0) {
-        tn.chug = 34;
+        tn.chug = 30;
         tn.beat++;
         playFreqSweep(tn.beat % 2 ? 330 : 270, 150, 0.06, 0.05);
         if (tn.beat % 2) tnPuff();
@@ -372,7 +351,7 @@ function tnPassing(before) {
             } else if (i) return;
             else if (k === 'turbo') { tn.boost = 2.6; playFreqSweep(300, 1300, 0.45, 0.1); tnSpark(c.x, c.y, '#facc15'); tnSpark(c.x, c.y, '#38bdf8'); }
             else if (k === 'tunnel') [392, 330].forEach((f, n) => [0, 260].forEach((ms, e) => setTimeout(() => tn.going && playTone(f, 0.22, e ? 0.03 : 0.07, 'triangle'), n * 130 + ms)));
-            else if (k === 'brug' || k === 'kruis') [0, 70].forEach(ms => setTimeout(() => playTone(210, 0.05, 0.07, 'square'), ms));
+            else if (k === 'brug') [0, 70].forEach(ms => setTimeout(() => playTone(210, 0.05, 0.07, 'square'), ms));
         });
     });
 }
@@ -405,7 +384,7 @@ function tnHalt(leg) {
         tn.pax[i] = a;
         setTimeout(() => {
             if (tn.run !== run) return;
-            tnShowPax(p);
+            tnShowPax(tnFind(tnPieces, p.x, p.y) || p);
             tnFly(a, spot(k), c, () => { if (c.rider.isConnected) c.rider.textContent = a; playTone(660 + k * 120, 0.1, 0.08, 'triangle'); });
         }, ms);
         ms += 480;
@@ -414,10 +393,11 @@ function tnHalt(leg) {
     setTimeout(() => { if (tn.run === run && tn.going) tnToot(); }, ms + 300);
     // New ones come to the platform once the train is gone
     setTimeout(() => {
-        if (!tnSave.ps.includes(p)) return;
+        const q = tnFind(tnPieces, p.x, p.y);
+        if (!q || !q.pax) return;
         const fresh = tnNewPax();
-        p.pax = p.pax.map((a, i) => a || fresh[i]);
-        if (trainsOpen) tnShowPax(p);
+        q.pax = q.pax.map((a, i) => a || fresh[i]);
+        if (trainsOpen && !tn.line && !tn.home) tnShowPax(q);
     }, ms + 4000);
 }
 function tnShowPax(p) {
@@ -468,7 +448,7 @@ function tnPuff() {
 }
 function tnToot() { [[620, 0], [780, 0], [620, 260], [780, 260]].forEach(([f, ms]) => setTimeout(() => playTone(f, 0.2, 0.07, 'square'), ms)); }
 
-/* ─── Overweg en wissels ─── */
+/* ─── Overweg ─── */
 function tnWatch(p) {
     const x = tnMid(p.x), y = tnMid(p.y);
     const shut = tn.cars.some(c => Math.hypot(c.x - x, c.y - y) < 185);
@@ -493,325 +473,206 @@ function tnGate(p, still) {
         if (still) { void duck.getBoundingClientRect(); duck.style.transition = ''; }
     });
 }
-// Draw the arrows on the switches again (a train coming from the side pushes them over)
-function tnWays() {
-    tnSave.ps.forEach(p => { if (p.k === 'wissel' && p.nodes && p.nodes[0] && p.drawn !== p.s) { p.drawn = p.s; p.nodes[0].innerHTML = tnPieceSVG(p); } });
+/* ─── Een lijn trekken ─── */
+function tnDrawTo(p) {
+    for (let i = 0; i < 20; i++) {
+        const last = tn.line[tn.line.length - 1];
+        const dx = p.x - tnMid(last.x), dy = p.y - tnMid(last.y);
+        // Well into the next square before it counts; the longest way first, and else the other one
+        const ways = [[Math.abs(dx), dx > 0 ? 1 : 3], [Math.abs(dy), dy > 0 ? 2 : 0]].sort((a, b) => b[0] - a[0]);
+        if (!ways.some(([far, side]) => far > 62 && tnDrawStep(side))) return;
+        if (tn.home) return;
+    }
+}
+function tnDrawStep(side) {
+    const { line } = tn, n = line.length, last = line[n - 1];
+    const to = { x: last.x + TN_DX[side], y: last.y + TN_DY[side] };
+    // Back over the last bit: it goes away again (over a bridge: both squares)
+    if (n > 1 && tnSame(line[n - 2], to)) {
+        line.pop();
+        while (line.length > 2 && line.filter(c => tnSame(c, line[line.length - 1])).length > 1) line.pop();
+        tnShowLine([]);
+        playTone(700, 0.04, 0.06, 'triangle');
+        return true;
+    }
+    // Back at the beginning
+    if (n > 3 && tnSame(line[0], to)) { tnLineDone(); return true; }
+    const add = tnStep(line, side);
+    if (!add) return false;
+    if (n === 1) { tnStop(); tnClearCars(); }
+    line.push(...add);
+    tnShowLine(n === 1 ? line : add);
+    playTone(1300 + n % 5 * 90, 0.03, 0.09, 'square');
+    return true;
+}
+function tnShowLine(fresh) {
+    if (tn.line.length > 1) tnRender(tnTrack(tn.line), fresh); else { tnRender(tnPieces); tnMakeCars(); }
 }
 
-/* ─── Bouwen ─── */
-const tnUnderTrain = (x, y) => tn.going && tn.t.legs.some(l => l.p.x === x && l.p.y === y);
-function tnBusy() { if (!tn.going) return; tnToot(); }
-
-// Put a piece on the board (over whatever is there)
-function tnPut(q) {
-    const p = { s: 0, ...q, fresh: true };
-    tnSave.ps = tnSave.ps.filter(o => o.x !== p.x || o.y !== p.y).concat(p);
-    tn.newest = p;
-    tn.undo = null;
-    return p;
+// Finger up: the track finds its own way back to the beginning, and off goes the train
+function tnLineDone() {
+    const mine = tn.line, all = mine.length > 2 && tnClose(mine);
+    tn.line = null;
+    if (!all) {
+        // Just a tap or a tiny wipe: a flower, and the old track is still there
+        if (mine.length > 1) { tnRender(tnPieces); tnMakeCars(); tnButtons(); }
+        tnPop(`<text class="tn-heart">${randomPick(['🌸', '🌼', '🌷', '🦋'])}</text>`, tnMid(mine[0].x), tnMid(mine[0].y), 1000);
+        playTone(880, 0.1, 0.07, 'triangle');
+        return;
+    }
+    tn.home = true;
+    tnSave.line = all;
+    tnSave.drawn = true;
+    tn.pax = [];
+    let same = 0;
+    while (same < mine.length && all[same] && tnSame(mine[same], all[same])) same++;
+    const run = ++tn.run, more = all.slice(same);
+    tnRender(tnTrack(all.slice(0, same)));
+    more.forEach((c, i) => setTimeout(() => {
+        if (!trainsOpen || tn.run !== run) return;
+        tnRender(tnTrack(all.slice(0, same + i + 1)), [c]);
+        playTone(1300 + i % 5 * 90, 0.03, 0.08, 'square');
+    }, 120 + i * 110));
+    setTimeout(() => { if (trainsOpen && tn.run === run) tnReady(true); }, 220 + more.length * 110);
 }
-function tnTake(p) { tnSave.ps = tnSave.ps.filter(o => o !== p); }
-function tnChanged(sound) {
-    tnRender();
-    if (tn.going) {
-        const round = tnRound(tnSave.ps, tn.t.legs[0].p);
-        if (round && !tn.round) tnCheerRound(tn.t.legs[0].p);
-        tn.round = round;
-        tnButtons();
-    } else tnPark();
+// The circle is round: everything back on it, a glitter all along, and go
+function tnReady(cheer) {
+    tn.home = false;
+    // New track: the things look for a new place
+    tnSave.things.forEach(q => { q[1] = -1; });
+    tnLay();
     tnStore();
-    if (sound === 'click') { playTone(1500, 0.03, 0.1, 'square'); setTimeout(() => playTone(900, 0.05, 0.09, 'triangle'), 35); }
-    if (sound === 'away') playFreqSweep(700, 250, 0.18, 0.08);
-}
-
-// Tapped in the box: click it onto the loose end
-function tnAdd(k, btn) {
-    const ps = tnSave.ps;
-    // Rather a hole it fits in exactly than just any loose end
-    const e = tnEnds(ps).find(q => {
-        if (!q.free || tnWaiting(ps, q.x, q.y).length < 2) return false;
-        const p = { k, x: q.x, y: q.y, r: tnFit(ps, k, q.x, q.y) };
-        return tnJoined(ps, p) === tnWaiting(ps, q.x, q.y).length && tnSides(p).length === tnJoined(ps, p);
-    }) || tnNextSpot();
-    if (e) {
-        tnPut({ k, x: e.x, y: e.y, r: tnFit(ps, k, e.x, e.y, 0, tnWish(ps, e)) });
-        tnChanged('click');
-        return;
-    }
-    // Everything is joined: something special takes the place of a straight piece
-    const plain = ps.filter(p => p.k === 'recht' && !tnUnderTrain(p.x, p.y));
-    if (k !== 'recht' && k !== 'bocht' && plain.length) {
-        const p = randomPick(plain);
-        tnPut({ k, x: p.x, y: p.y, r: tnFit(ps, k, p.x, p.y) });
-        tnChanged('click');
-        return;
-    }
-    // Otherwise on the free square closest to the middle
-    const free = [];
-    for (let y = 0; y < TN_H; y++) for (let x = 0; x < TN_W; x++) if (!tnFind(ps, x, y)) free.push({ x, y, d: Math.hypot(x - 4.4, y - 3) });
-    if (!free.length) { bounceEl(btn, 'nope'); playTone(170, 0.1, 0.07, 'triangle'); return; }
-    const f = free.sort((a, b) => a.d - b.d)[0];
-    tnPut({ k, x: f.x, y: f.y, r: tnFit(ps, k, f.x, f.y) });
-    tnChanged('click');
-}
-
-// Tap on a piece: turn it to the next way that fits at least as well. A switch that is all joined up goes over
-function tnTap(p) {
-    const all = tnSides(p).length, now = tnJoined(tnSave.ps, p);
-    if (p.k === 'wissel' && (tn.going || now === all)) {
-        if (tnUnderTrain(p.x, p.y)) { tnBusy(); return; }
-        p.s = p.s ? 0 : 1;
-        p.drawn = p.s;
-        playTone(520, 0.05, 0.1, 'square');
-        setTimeout(() => playTone(780, 0.07, 0.09, 'triangle'), 60);
-        tnChanged();
-        return;
-    }
-    if (tnUnderTrain(p.x, p.y)) { tnBusy(); return; }
-    const turns = TN_KINDS[p.k].turns;
-    for (let i = 1; i < turns; i++) {
-        const q = { ...p, r: (p.r + i) % turns };
-        if (tnJoined(tnSave.ps.map(o => o === p ? q : o), q) < now) continue;
-        tnPut(q);
-        tnChanged();
-        playFreqSweep(500, 850, 0.1, 0.07);
-        return;
-    }
-    // It lies just right
-    p.nodes.forEach(n => bounceEl(n, 'pulse'));
-    playTone(660, 0.08, 0.07, 'triangle');
-}
-
-function tnCheerRound(p) {
+    tnRender(tnPieces, tnPieces.filter(p => p.thing));
+    tnPark();
+    if (!cheer) return;
     const run = tn.run;
-    let q = p, out = tnRoutes(p)[p.k === 'wissel' ? p.s || 0 : 0][1];
-    for (let i = 0; i < 40 && q; i++) {
-        const { x, y } = q;
-        setTimeout(() => { if (trainsOpen && tn.run === run) tnSpark(tnMid(x), tnMid(y), TN_PAINT[i % TN_PAINT.length]); }, i * 45);
-        const n = tnNext(tnSave.ps, q, out);
-        if (!n || n === p) break;
-        out = tnOut(n, tnOpp(out));
-        q = n;
-    }
-    [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => playTone(f, 0.16, 0.09, 'triangle'), 80 + k * 110));
+    tnSave.line.forEach((c, i) => setTimeout(() => { if (trainsOpen && tn.run === run) tnSpark(tnMid(c.x), tnMid(c.y), TN_PAINT[i % TN_PAINT.length]); }, i * 40));
+    [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => playTone(f, 0.16, 0.09, 'triangle'), k * 110));
+    setTimeout(() => { if (trainsOpen && tn.run === run && !tn.line) tnGo(); }, 900);
 }
 
-// 🪄 Finish the track, piece by piece
-function tnMagic() {
-    // An end against the edge or against something else can't go on: take plain pieces away until it can
-    for (let i = 0; i < 12 && !tnMend(tnSave.ps); i++) {
-        const stuck = tnEnds(tnSave.ps).find(e => !e.free && tnPlain(e.p) && !tnUnderTrain(e.p.x, e.p.y));
-        if (!stuck) break;
-        tnTake(stuck.p);
-    }
-    let list = tnMend(tnSave.ps);
-    if (!tnSave.ps.length) list = tnSample(randomPick(TN_SAMPLES));
-    if (!list) {
-        // Nothing to finish: a surprise somewhere in the track
-        const plain = tnSave.ps.filter(p => p.k === 'recht' && tnJoined(tnSave.ps, p) === 2 && !tnUnderTrain(p.x, p.y));
-        const least = TN_SPECIAL.slice().sort((a, b) => tnSave.ps.filter(p => p.k === a).length - tnSave.ps.filter(p => p.k === b).length);
-        if (plain.length) { const p = randomPick(plain); list = [{ ...p, k: least[0] }]; }
-    }
-    if (!list) { bounceEl(tnId('tnMagic'), 'nope'); playTone(170, 0.1, 0.07, 'triangle'); return; }
-    playFreqSweep(800, 1700, 0.3, 0.07);
-    list = list.filter(q => !tnUnderTrain(q.x, q.y));
-    list.forEach(q => { const p = tnPut(q); p.nodes = null; });
-    tnChanged();
-    // They are there at once, but show themselves one after the other
-    list.forEach((q, i) => {
-        const p = tnFind(tnSave.ps, q.x, q.y);
-        (p.nodes || []).forEach(n => { n.style.animationDelay = i * 45 + 'ms'; });
-        setTimeout(() => { if (trainsOpen) tnSpark(tnMid(q.x), tnMid(q.y), '#facc15'); }, i * 45);
-    });
+/* ─── Dingen op het spoor ─── */
+const tnUnderTrain = (p) => !!tn.t && tn.cars.length > 0 && tn.going && tn.t.legs.some(l => tnSame(l.p, p));
+
+// The things changed while the circle stays the same: the train just rides on over the new pieces
+function tnRefresh(fresh) {
+    tnLay();
+    if (tn.t) tn.t.legs.forEach(l => { l.p = tnFind(tnPieces, l.p.x, l.p.y); });
+    tnRender(tnPieces, fresh);
+    if (!tn.going) tnPark();
+    tnStore();
+}
+function tnPutThing(k, p, sound = true) {
+    if (p.thing) tnSave.things = tnSave.things.filter(q => q !== p.thing);
+    tnSave.things.push([k, tnSave.line.findIndex(c => tnSame(c, p))]);
+    tnRefresh([p]);
+    tnSpark(tnMid(p.x), tnMid(p.y), '#facc15');
+    if (sound) { playTone(1500, 0.03, 0.1, 'square'); setTimeout(() => playTone(900, 0.05, 0.09, 'triangle'), 35); }
+}
+// The straight piece closest to a point. A thing already there makes room
+function tnNearest(pt) {
+    return tnPieces.filter(p => (p.k === 'recht' || p.thing) && !tnUnderTrain(p))
+        .map(p => ({ p, d: Math.hypot(tnMid(p.x) - pt.x, tnMid(p.y) - pt.y) })).filter(o => o.d < 170).sort((a, b) => a.d - b.d).map(o => o.p)[0] || null;
+}
+
+// Tapped in the box: it hops onto the track by itself
+function tnTapThing(k, btn) {
+    const free = tnPieces.filter(p => p.k === 'recht' && !tnUnderTrain(p));
+    if (!free.length || tnSave.things.length >= TN_MAX_THINGS) { bounceEl(btn, 'nope'); playTone(170, 0.1, 0.07, 'triangle'); return; }
+    const alone = free.filter(p => tnSides(p).every(side => !tnNext(tnPieces, p, side).thing));
+    tnPutThing(k, randomPick(alone.length ? alone : free));
 }
 
 /* ─── Vinger ─── */
 function tnXY(e, dy = 0) {
-    const r = tnId('tnSvg').getBoundingClientRect(), w = TN_W * TN_C + 24, h = TN_H * TN_C + 24;
+    const r = tnId('tnSvg').getBoundingClientRect(), w = TN_W * TN_C + 20, h = TN_H * TN_C + 20;
     const k = Math.min(r.width / w, r.height / h);
-    return { x: (e.clientX - r.left - (r.width - w * k) / 2) / k - 12, y: (e.clientY + dy - r.top - (r.height - h * k) / 2) / k - 12, k };
+    return { x: (e.clientX - r.left - (r.width - w * k) / 2) / k - 10, y: (e.clientY + dy - r.top - (r.height - h * k) / 2) / k - 10, k };
 }
-const tnSquare = (p) => ({ x: Math.floor(p.x / TN_C), y: Math.floor(p.y / TN_C) });
 
-tnId('tnTray').innerHTML = TN_TRAY.map(k => `<button class="tn-tile" data-k="${k}" aria-label="${TN_KINDS[k].name}"><svg viewBox="-52 -52 104 104"><rect x="-50" y="-50" width="100" height="100" rx="12" fill="#bbf7d0"/>${[false, true].map(over => tnPieceSVG({ k, x: 0, y: 0, r: 0, s: k === 'wissel' ? 1 : 0, pax: ['🐰', '🐻'] }, over)).join('')}</svg></button>`).join('');
+tnId('tnTray').innerHTML = TN_THINGS.map(k => `<button class="tn-tile" data-k="${k}" aria-label="${TN_KINDS[k].name}"><svg viewBox="-52 -52 104 104"><rect x="-50" y="-50" width="100" height="100" rx="14" fill="#bbf7d0"/>${[false, true].map(over => tnPieceSVG({ k, x: 0, y: 0, r: 0, pax: ['🐰', '🐻'] }, over)).join('')}</svg></button>`).join('');
 tnId('tnTray').addEventListener('pointerdown', (e) => {
     const b = e.target.closest('[data-k]');
-    if (!b || tn.finger !== null) return;
+    if (!b || tn.finger !== null || tn.home) return;
     tn.finger = e.pointerId;
     tn.from = { x: e.clientX, y: e.clientY };
-    tn.drag = { k: b.dataset.k, r: 0, btn: b, node: null };
-    tnWipe(false);
+    tn.drag = { k: b.dataset.k, btn: b, node: null, to: null };
 });
 
 tnStage.addEventListener('pointerdown', (e) => {
-    if (tn.finger !== null) return;
-    const p = tnXY(e), c = tnSquare(p);
+    if (tn.finger !== null || tn.home) return;
+    const p = tnXY(e), c = { x: Math.floor(p.x / TN_C), y: Math.floor(p.y / TN_C) };
+    if (tn.cars.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 34)) { tnToot(); return; }
     if (!tnInside(c.x, c.y)) return;
     tn.finger = e.pointerId;
     tn.from = { x: e.clientX, y: e.clientY };
-    if (tn.wipe) { tnWipeAt(c); return; }
-    const piece = tnFind(tnSave.ps, c.x, c.y);
-    const car = tn.cars.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 27);
-    if (piece) tn.drag = { k: piece.k, r: piece.r, s: piece.s, piece, car, node: null };
-    else tnDrawStart(c);
+    const piece = tnFind(tnPieces, c.x, c.y);
+    if (piece && piece.thing) tn.drag = { k: piece.k, piece, node: null, to: null };
+    else tn.line = [c];
 });
 
 window.addEventListener('pointermove', (e) => {
     if (!trainsOpen || tn.finger !== e.pointerId) return;
-    if (tn.wipe) { tnWipeAt(tnSquare(tnXY(e))); return; }
-    if (tn.draw) { tnDrawTo(tnXY(e)); return; }
+    if (tn.line) { tnDrawTo(tnXY(e)); return; }
     const d = tn.drag;
     if (!d) return;
     if (!d.node) {
-        if (Math.hypot(e.clientX - tn.from.x, e.clientY - tn.from.y) < 12) return;
-        if (d.piece && (d.car ? tn.going : tnUnderTrain(d.piece.x, d.piece.y))) { tnBusy(); tn.drag = null; return; }
+        if (Math.hypot(e.clientX - tn.from.x, e.clientY - tn.from.y) < 14) return;
+        if (d.piece && tnUnderTrain(d.piece)) { tnToot(); tn.drag = null; return; }
         tnLift(d, tnXY(e).k);
     }
     // A little above the finger, so she can see it
     d.node.style.left = e.clientX + 'px';
     d.node.style.top = e.clientY - 34 + 'px';
-    const c = tnSquare(tnXY(e, -34));
-    const id = c.x + ',' + c.y;
-    if (id === d.id) return;
-    d.id = id;
-    const ok = tnInside(c.x, c.y) && !tnUnderTrain(c.x, c.y);
-    if (d.car) { d.to = ok && tnFind(tnSave.ps, c.x, c.y) || null; return; }
-    d.over = ok ? { k: d.k, s: d.s || 0, ...c, r: tnFit(tnSave.ps, d.k, c.x, c.y, d.r) } : null;
-    tnGhosts();
+    const to = tnNearest(tnXY(e, -34));
+    if (to === d.to) return;
+    d.to = to;
+    tnId('tnGhost').innerHTML = to ? `<rect class="tn-over" x="${to.x * TN_C + 3}" y="${to.y * TN_C + 3}" width="94" height="94" rx="14"/>` : '';
 });
 
-// Picked up: the piece (or the whole train) hangs on the finger
 function tnLift(d, k) {
-    d.node = el(`<div class="tn-held"><svg viewBox="-52 -52 104 104">${d.car ? `<g transform="scale(1.4)">${tnCarSVG(0, tn.colors[0])}</g>` : [false, true].map(over => tnPieceSVG({ ...d, x: 0, y: 0, pax: d.piece && d.piece.pax }, over)).join('')}</svg></div>`);
+    d.node = el(`<div class="tn-held"><svg viewBox="-52 -52 104 104">${[false, true].map(over => tnPieceSVG({ k: d.k, x: 0, y: 0, r: d.piece ? d.piece.r : 0, pax: d.piece ? d.piece.pax : ['🐰', '🐻'] }, over)).join('')}</svg></div>`);
     d.node.style.width = d.node.style.height = 104 * k + 'px';
     // On the body: inside the game "fixed" would count from the edge of the game
     document.body.appendChild(d.node);
     playPop();
-    if (d.car) { tnEl.classList.add('carry'); return; }
-    if (d.piece) { tnTake(d.piece); tnRender(); }
+    if (!d.piece) return;
+    // Plain track again where it was
+    d.back = d.piece.thing;
+    tnSave.things = tnSave.things.filter(q => q !== d.back);
+    tnRefresh([]);
 }
 
 function tnUp(e) {
     if (tn.finger !== e.pointerId) return;
     tn.finger = null;
-    const d = tn.drag, lost = e.type === 'pointercancel';
+    const d = tn.drag;
     tn.drag = null;
-    if (d && d.node) d.node.remove();
-    tnEl.classList.remove('carry');
     if (!trainsOpen) return;
-    if (tn.draw) { tnDrawEnd(); return; }
+    if (tn.line) { tnLineDone(); return; }
     if (!d) return;
     if (!d.node) {
-        if (lost) return;
-        if (d.btn) tnAdd(d.k, d.btn);
-        else if (d.car) { tnToot(); if (!tn.going) tnTap(d.piece); }
-        else tnTap(d.piece);
+        if (e.type === 'pointercancel') return;
+        if (d.btn) tnTapThing(d.k, d.btn);
+        else { d.piece.nodes.forEach(n => bounceEl(n, 'pulse')); tnToot(); }
         return;
     }
-    if (d.car) { if (d.to) { tnPark(d.to); playPop(); } return; }
-    // iOS took the finger away: put it back where it was
-    const at = lost ? d.piece : d.over;
-    if (at) { const p = tnPut(at); if (d.piece && d.piece.pax) p.pax = d.piece.pax; }
-    if (at || d.piece) tnChanged(at ? 'click' : 'away'); else tnGhosts();
+    d.node.remove();
+    tnId('tnGhost').innerHTML = '';
+    if (e.type === 'pointercancel') { if (d.back) { tnSave.things.push(d.back); tnRefresh([]); } return; }
+    // The train may have come by in the meantime
+    const to = d.to && tnFind(tnPieces, d.to.x, d.to.y);
+    if (to && !tnUnderTrain(to) && (to.thing || tnSave.things.length < TN_MAX_THINGS)) tnPutThing(d.k, to);
+    else playFreqSweep(700, 250, 0.18, 0.08);
 }
 window.addEventListener('pointerup', tnUp);
 window.addEventListener('pointercancel', tnUp);
-
-/* Drawing over the grass. Every step keeps the track as it was, so going back takes the last bit away again.
-   sides = where the track in this square already goes (the last one is only a guess until the finger moves on) */
-function tnDrawStart(c) {
-    const sides = tnWaiting(tnSave.ps, c.x, c.y).slice(0, 2);
-    tn.draw = [{ ...c, sides, ps: null }];
-    tnDrawLay(tn.draw[0]);
-}
-function tnDrawLay(n) {
-    const guess = n.sides.length > 1 ? n.sides : n.sides.length ? [n.sides[0], tnOpp(n.sides[0])] : [3, 1];
-    const old = tnFind(tnSave.ps, n.x, n.y);
-    if (!old || !guess.every(side => tnSides(old).includes(side)) || tnSides(old).length !== guess.length) tnPut({ x: n.x, y: n.y, ...tnFromSides(guess) });
-    n.ps = tnSave.ps;
-    tnRender();
-    playTone(1300 + tn.draw.length % 5 * 90, 0.03, 0.08, 'square');
-}
-// Where the track in this square goes when another track arrives at this side. A loose end bends along; if there is
-// none it becomes a switch (or a crossing)
-function tnArrive(q, side) {
-    const sides = tnSides(q);
-    if (sides.includes(side)) return sides;
-    const fixed = sides.filter(s => tnNext(tnSave.ps, q, s));
-    return (tnPlain(q) && fixed.length === 1 ? fixed : sides).concat(side);
-}
-// Finger up: do the two ends of the line look straight at another track? Then they join it
-function tnDrawEnd() {
-    const line = tn.draw;
-    tn.draw = null;
-    [line[0], line[line.length - 1]].forEach(n => {
-        const p = tnFind(tnSave.ps, n.x, n.y);
-        if (p && tnPlain(p)) tnSides(p).forEach(side => {
-            const q = tnFind(tnSave.ps, n.x + TN_DX[side], n.y + TN_DY[side]);
-            if (!q || !tnPlain(q) || tnNext(tnSave.ps, p, side) || tnUnderTrain(q.x, q.y)) return;
-            tnPut({ x: q.x, y: q.y, ...tnFromSides(tnArrive(q, tnOpp(side))) });
-        });
-    });
-    tnChanged('click');
-}
-function tnDrawTo(p) {
-    for (let i = 0; i < 20 && tn.draw; i++) {
-        const n = tn.draw[tn.draw.length - 1];
-        const dx = p.x - tnMid(n.x), dy = p.y - tnMid(n.y);
-        // Well into the next square before it counts
-        const flat = Math.abs(dx) > Math.abs(dy);
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 64) return;
-        if (!tnDrawStep(n, flat ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0))) return;
-    }
-}
-function tnDrawStep(n, side) {
-    const x = n.x + TN_DX[side], y = n.y + TN_DY[side], before = tn.draw[tn.draw.length - 2];
-    if (before && before.x === x && before.y === y) {
-        tn.draw.pop();
-        Object.assign(before, before.was);
-        tnSave.ps = before.ps;
-        tn.newest = tnFind(tnSave.ps, x, y);
-        tnRender();
-        playTone(700, 0.04, 0.06, 'triangle');
-        return true;
-    }
-    if (!tnInside(x, y) || tnUnderTrain(x, y) || tnUnderTrain(n.x, n.y)) return false;
-    const here = tnFind(tnSave.ps, n.x, n.y), q = tnFind(tnSave.ps, x, y);
-    const add = (list, s) => list.includes(s) ? list : list.concat(s);
-    const mine = add(n.sides.length ? n.sides : [tnOpp(side)], side);
-    // Bridges and stations stay what they are: only through where they already go
-    if (here && !tnPlain(here) && !tnSides(here).includes(side) && here.k !== 'wissel') return false;
-    if (q && !tnPlain(q) && !tnSides(q).includes(tnOpp(side))) return false;
-    n.was = { sides: n.sides, ps: n.ps };
-    n.sides = mine;
-    if (mine.length > 1) tnDrawLay(n);
-    const wait = tnWaiting(tnSave.ps, x, y);
-    const next = { x, y, sides: q ? tnArrive(q, tnOpp(side)) : [tnOpp(side), ...wait.filter(s => s !== tnOpp(side))].slice(0, 2), ps: null };
-    tn.draw.push(next);
-    tnDrawLay(next);
-    return true;
-}
-
-function tnWipeAt(c) {
-    const p = tnFind(tnSave.ps, c.x, c.y);
-    if (!p) return;
-    if (tnUnderTrain(c.x, c.y)) return;
-    tnTake(p);
-    tn.undo = null;
-    tnPop('<text class="tn-heart">💨</text>', tnMid(c.x), tnMid(c.y), 1000);
-    tnChanged('away');
-}
-function tnWipe(on) { tn.wipe = on; tnButtons(); }
 
 /* ─── Knoppen ─── */
 function tnButtons() {
     tnId('tnPlay').innerHTML = `<svg viewBox="-20 -20 40 40"><path d="${tn.going ? 'M-11 -11H11V11H-11z' : 'M-9 -13L14 0L-9 13z'}"/></svg>`;
     tnId('tnPlay').setAttribute('aria-label', tn.going ? 'Stoppen' : 'Rijden');
     tnEl.classList.toggle('going', tn.going);
-    tnEl.classList.toggle('ready', tn.round && !tn.going);
-    tnId('tnWipe').classList.toggle('sel', tn.wipe);
-    tnId('tnClear').textContent = tn.undo ? '↩️' : '🗑️';
-    tnId('tnClear').setAttribute('aria-label', tn.undo ? 'Terug' : 'Alles weg');
     tnId('tnCars').innerHTML = '🚂' + Array.from({ length: tnSave.cars - 1 }, (_, i) => `<i style="background:${tn.colors[i + 1] || TN_PAINT[i + 1]}"></i>`).join('');
 }
 
@@ -820,46 +681,43 @@ function openTrains() {
     tnEl.classList.add('open');
     tnCount();
     tnDrawBoard();
+    // Shows how to draw, until she has done it once
+    if (!tnSave.drawn) dragHint(tnStage, { dx: 260, dy: 0, delay: 1200 });
     playMusicBox();
 }
 function closeTrains() {
-    if (tn.draw) tn.draw = null;
-    if (tn.drag && tn.drag.node) {
-        tn.drag.node.remove();
-        if (tn.drag.piece && !tn.drag.car) tnPut(tn.drag.piece);
+    const d = tn.drag;
+    if (d && d.node) {
+        d.node.remove();
+        if (d.back) tnSave.things.push(d.back);
     }
-    Object.assign(tn, { drag: null, finger: null, undo: null, wipe: false });
+    // Closed while the circle was closing itself: then it is round at once
+    if (tn.home) tnReady(false);
+    Object.assign(tn, { drag: null, finger: null, line: null });
     tnStop();
+    tnLay();
+    tnStore();
     trainsOpen = false;
-    tnEl.classList.remove('open', 'carry');
+    tnEl.classList.remove('open');
     tnStage.innerHTML = '';
     tnMini();
     burst(state.x, 320, 30);
     playSparkleSound();
 }
 
-[['tnPlay', () => { tnWipe(false); tnGo(); }],
-['tnMagic', () => { tnWipe(false); tnMagic(); }],
-['tnWipe', () => { playPop(); tnWipe(!tn.wipe); }],
-['tnClear', () => {
-    // Cleared by accident? The same button brings everything back
-    if (tn.going) tnStop();
-    tnWipe(false);
-    const back = tn.undo;
-    tn.undo = back ? null : tnSave.ps.length ? tnSave.ps : null;
-    tnSave.ps = back || [];
-    tn.newest = null;
-    tnChanged('away');
-}],
+[['tnPlay', () => { if (tn.home) return; if (tn.going) tnStop(); else tnGo(); }],
 ['tnCars', () => {
-    if (tn.going) tnStop();
+    if (tn.home) return;
+    const going = tn.going;
+    tnStop();
     tnSave.cars = tnSave.cars >= TN_MAX_CARS ? 2 : tnSave.cars + 1;
     tn.pax.length = Math.min(tn.pax.length, tnSave.cars);
     tnPark();
     tnStore();
     playTone(440 + tnSave.cars * 80, 0.1, 0.09, 'triangle');
+    if (going) tnGo();
 }],
 ['tnClose', closeTrains]].forEach(([id, fn]) => {
-    tnId(id).addEventListener('pointerdown', (e) => { e.stopPropagation(); if (tn.finger === null) fn(); });
+    tnId(id).addEventListener('pointerdown', (e) => { e.stopPropagation(); if (tn.finger === null || id === 'tnClose') fn(); });
 });
 tnEl.addEventListener('pointerdown', (e) => e.stopPropagation());
