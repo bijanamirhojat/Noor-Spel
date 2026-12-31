@@ -3,7 +3,7 @@
    Gemaakt voor een vinger op de iPad: brede paden, de lijn blijft zelf in het midden van het pad, een beetje over
    de heg gaan geeft niet, loslaten mag (verder bij het puntje), teruggaan veegt de lijn uit.
    Elk doolhof is nieuw (mzMake); er zijn zeven maten, en na drie keer goed komt vanzelf de volgende maat.
-   Vanaf het kasteel (hard) zijn er lange doodlopende paden en zie je de sterretjes pas als de prinses erlangs loopt.
+   Vanaf het kasteel (hard) zijn er lange doodlopende paden en geen sterretjes (die zouden de weg wijzen).
    De laatste (night) is donker: alleen rond het puntje van de lijn brandt licht.
    💡 laat een vingertje het volgende stukje voordoen. Aantal en maat staan in noor-prinses-doolhof. */
 const MZ_KEY = 'noor-prinses-doolhof';
@@ -198,9 +198,9 @@ function mzNew() {
     cancelAnimationFrame(mz.raf);
     mzStopHint();
 
-    // Stars spread over the way to the unicorn
+    // Stars spread over the way to the unicorn; none in the hard ones, they would show the way
     const inner = m.route.slice(1, -1);
-    mz.stars = Array.from({ length: MZ_STARS }, (_, k) => inner[Math.floor((k + 0.6) * inner.length / MZ_STARS)]);
+    mz.stars = hard ? [] : Array.from({ length: MZ_STARS }, (_, k) => inner[Math.floor((k + 0.6) * inner.length / MZ_STARS)]);
 
     const walls = mzWallPath(m);
     const flowers = [];
@@ -225,7 +225,7 @@ function mzNew() {
         ${night ? '' : drawn}
         <path d="${walls}" class="mz-wall shade" transform="translate(0 7)"/><path d="${walls}" class="mz-wall"/><path d="${walls}" class="mz-wall top"/>
         ${flowers.map(([x, y, c]) => `<g transform="translate(${x} ${y})"><circle r="8" fill="${c}"/><circle r="3" fill="#f59e0b"/></g>`).join('')}
-        ${mz.stars.map(i => { const p = mzPos(m, i); return `<g transform="translate(${p.x} ${p.y})"><text class="mz-star${hard ? ' hid' : ''}" data-i="${i}" font-size="44" text-anchor="middle" y="16">⭐</text></g>`; }).join('')}
+        ${mz.stars.map(i => { const p = mzPos(m, i); return `<g transform="translate(${p.x} ${p.y})"><text class="mz-star" data-i="${i}" font-size="44" text-anchor="middle" y="16">⭐</text></g>`; }).join('')}
         ${night ? dark + drawn : ''}
         <g id="mzTip"><circle class="ring" r="30"/><circle r="15" fill="#fff" stroke="#ec4899" stroke-width="6"/></g>
         <g transform="translate(${g.x + 18} ${g.y})"><g class="mz-uni" id="mzUni"><svg x="-70" y="-78" width="140" height="131">${unicornSVG(uniLook, 'mzu')}</svg></g></g>
@@ -303,7 +303,7 @@ function mzStep(i) {
     line.push(i);
     mz.cur++;
     playTone(MZ_NOTES[mz.cur % MZ_NOTES.length], 0.1, 0.08, 'triangle');
-    if (mz.stars.includes(i) && !MZ_SIZES[mzSave.size].hard) setTimeout(() => playTone(1568, 0.15, 0.05, 'sine'), 60);
+    if (mz.stars.includes(i)) setTimeout(() => playTone(1568, 0.15, 0.05, 'sine'), 60);
 }
 
 // The finger is at p: follow it if you can walk there from the end of the line in one or two steps
@@ -464,7 +464,7 @@ function mzWin(run) {
     playWin();
     const uni = document.getElementById('mzUni');
     [0, 500, 1000].forEach(ms => setTimeout(() => {
-        if (mazeOpen && mz.run === run) ovCheer(mzEl, uni, ['💖', '🦄', '✨', '⭐', '🌈']);
+        if (mazeOpen && mz.run === run) ovCheer(mzEl, uni, mz.stars.length ? ['💖', '🦄', '✨', '⭐', '🌈'] : ['💖', '🦄', '🌸', '🌈']);
     }, ms));
 }
 

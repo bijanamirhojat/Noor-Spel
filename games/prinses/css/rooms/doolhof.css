@@ -65,9 +65,6 @@
 .mz-star.got { animation: mzGot 0.6s ease-out both; }
 @keyframes mzGot { from { opacity: 1; } to { transform: translateY(-60px) scale(1.8); opacity: 0; } }
 
-/* Hard mazes: the stars would show the way, so they only pop up when the princess gets there */
-.mz-star.hid { opacity: 0; }
-
 /* In the dark: the sheet is as dark as the rest of the overlay, and lifts when the princess is there */
 .mzov.mz-night { background: #1e1b4b; }
 .mzov.mz-night .nails-title { color: #fde68a; }
