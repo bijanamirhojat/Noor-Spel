@@ -1,0 +1,105 @@
+/* 🛤️ Treinkamer (js/rooms/treinkamer.js) */
+.room.rm-treinkamer .wall {
+    background:
+        radial-gradient(ellipse 70px 22px at 30% 60%, rgba(255, 255, 255, 0.8) 98%, transparent) 0 0 / 260px 150px,
+        radial-gradient(ellipse 50px 18px at 80% 25%, rgba(255, 255, 255, 0.7) 98%, transparent) 0 0 / 260px 150px,
+        linear-gradient(180deg, #bae6fd, #e0f2fe);
+}
+.room.rm-treinkamer .floor { background: repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.25) 0 3px, transparent 3px 90px), linear-gradient(180deg, #fbbf24, #d97706); }
+
+.tn-shelf { width: 800px; height: 12px; pointer-events: none; background: repeating-linear-gradient(90deg, #92400e 0 8px, transparent 8px 20px) 0 0 / 20px 5px repeat-x, #d97706; box-shadow: 0 5px 8px rgba(0, 0, 0, 0.18); }
+.tn-toy { width: 210px; height: 44px; display: flex; align-items: flex-end; gap: 6px; transition: transform 3.2s ease-in-out; }
+.tn-toy.far { transform: translateX(440px); }
+.tn-toy i { position: relative; width: 44px; height: 28px; margin-bottom: 7px; border-radius: 6px 6px 3px 3px; background: var(--c); box-shadow: inset 0 -6px rgba(0, 0, 0, 0.15); }
+.tn-toy i::after { content: ''; position: absolute; left: 4px; bottom: -7px; width: 36px; height: 14px; background: radial-gradient(circle at 7px 7px, #fde68a 2px, #1f2937 3px 6.5px, transparent 7px) 0 0 / 22px 14px; }
+.tn-toy .l { width: 56px; background: linear-gradient(90deg, transparent 24px, #ef4444 24px) 0 10px no-repeat, linear-gradient(#b91c1c, #b91c1c) 0 0 / 24px 100% no-repeat; }
+.tn-toy .l::before { content: ''; position: absolute; right: 8px; top: -6px; width: 9px; height: 17px; border-radius: 3px 3px 0 0; background: #1f2937; }
+
+.tn-table { width: 340px; height: 286px; }
+.tn-table .top { position: absolute; z-index: 1; left: 0; top: 0; width: 340px; height: 238px; box-sizing: border-box; border: 10px solid #b45309; border-radius: 14px; background: #86efac; box-shadow: 0 12px 0 #78350f, 0 18px 14px rgba(0, 0, 0, 0.2); overflow: hidden; }
+.tn-table .top svg { display: block; width: 100%; height: 100%; }
+.tn-table .leg { position: absolute; bottom: 0; width: 24px; height: 50px; background: #92400e; border-radius: 0 0 6px 6px; }
+.tn-table .leg.l { left: 26px; }
+.tn-table .leg.r { right: 26px; }
+
+.tn-sign { width: 116px; height: 160px; }
+.tn-sign .board { position: relative; z-index: 1; padding: 10px 4px; text-align: center; border-radius: 12px; background: #fff; border: 5px solid #dc2626; font-family: 'Fredoka One', cursive; font-size: 28px; color: #b91c1c; }
+.tn-sign .post { position: absolute; left: 50px; top: 50px; width: 16px; height: 110px; background: #64748b; border-radius: 0 0 6px 6px; }
+
+.tn-signal { width: 70px; height: 220px; }
+.tn-signal .post { position: absolute; left: 28px; top: 90px; width: 14px; height: 130px; background: repeating-linear-gradient(180deg, #fff 0 22px, #ef4444 22px 44px); border-radius: 0 0 5px 5px; }
+.tn-signal .box { position: absolute; left: 4px; top: 0; width: 62px; height: 112px; border-radius: 20px; background: #334155; border: 4px solid #1e293b; box-sizing: border-box; }
+.tn-signal i { position: absolute; left: 9px; width: 36px; height: 36px; border-radius: 50%; }
+.tn-signal .red { top: 10px; background: #ef4444; box-shadow: 0 0 16px 4px rgba(248, 113, 113, 0.8); }
+.tn-signal .green { bottom: 10px; background: #14532d; }
+.tn-signal.go .red { background: #7f1d1d; box-shadow: none; }
+.tn-signal.go .green { background: #4ade80; box-shadow: 0 0 16px 4px rgba(74, 222, 128, 0.8); }
+
+/* Shared by the board, the box and the table in the room */
+.tn-rail { fill: none; stroke: #475569; stroke-width: 6; }
+.tn-rail.shine { stroke: #cbd5e1; stroke-width: 2.5; }
+.tn-way { fill: none; stroke: #16a34a; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.tn-zap { fill: none; stroke: #fef08a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.tn-pax { font-size: 34px; text-anchor: middle; }
+.tn-duck text { font-size: 26px; text-anchor: middle; }
+.tn-duck { transform: translateY(-36px); transition: transform 1s linear; }
+/* Seen from above, a raised barrier is short */
+.tn-arm { transform: scaleX(0.24); transition: transform 0.35s ease; }
+.shut .tn-arm { transform: none; }
+.tn-lamp { fill: #7f1d1d; }
+.shut .tn-lamp { animation: tnBlink 0.76s steps(1) infinite; }
+@keyframes tnBlink { 0% { fill: #f87171; } 50% { fill: #7f1d1d; } }
+
+/* ── Overlay ── */
+.tnov {
+    position: absolute; inset: 0; z-index: var(--z-overlay);
+    display: none; gap: 12px; padding: 10px 12px; box-sizing: border-box;
+    touch-action: none; overflow: hidden; -webkit-user-select: none; user-select: none;
+    background: repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.12) 0 3px, transparent 3px 110px), linear-gradient(180deg, #fde68a, #fbbf24);
+}
+.tnov.open { display: flex; }
+.tn-side { width: 168px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.tn-tray { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 6px; padding: 8px; border-radius: 20px; background: #b45309; box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.35); }
+.tn-tile { min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; transition: transform 0.12s ease; }
+.tn-tile svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.tn-tile:active { transform: scale(0.9); }
+.tnov .tool-btn { border-color: #fcd34d; }
+.tnov .tool-btn.sel { border-color: var(--pink-400); }
+.tn-tools { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.tn-tools .tool-btn { min-width: 0; padding: 0; }
+.tn-tools .tool-btn.sel { transform: scale(1.08); }
+.tn-side #tnPlay { height: 76px; border: 4px solid #fff; background: linear-gradient(180deg, #4ade80, #16a34a); }
+.tnov.going #tnPlay { background: linear-gradient(180deg, #fb7185, #e11d48); }
+#tnPlay svg { width: 58px; height: 58px; display: block; margin: 0 auto; }
+#tnPlay path { fill: #fff; stroke: #fff; stroke-width: 5; stroke-linejoin: round; }
+.tnov.ready #tnPlay { animation: hintPulse 1.4s ease-in-out infinite; border-color: var(--pink-400); }
+
+.tn-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tn-top { display: flex; align-items: center; gap: 14px; min-height: 56px; padding-right: 66px; }
+.tn-top .nails-title { flex: 1; text-align: center; color: #92400e; }
+.tn-count { min-width: 110px; padding: 8px 14px; border-radius: 18px; background: #fff; font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--pink-600); text-align: center; }
+#tnCars { display: flex; align-items: center; gap: 4px; min-width: 150px; }
+#tnCars i { width: 16px; height: 16px; border-radius: 4px; }
+
+.tn-stage { flex: 1; min-height: 0; touch-action: none; }
+/* Animals hop over the edge of the board too */
+.tn-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tn-svg * { pointer-events: none; }
+.tnov.carry .tn-car { opacity: 0.35; }
+.tn-piece { transform-box: view-box; transform-origin: 0 0; }
+.tn-piece.pop { animation: tnPop 0.28s ease-out backwards; }
+@keyframes tnPop { from { transform: scale(0.3); opacity: 0; } 65% { transform: scale(1.12); opacity: 1; } }
+.tn-piece.v-pulse { animation: vPulse 0.35s ease; }
+.tn-hole rect { fill: rgba(255, 255, 255, 0.45); stroke: #ec4899; stroke-width: 6; stroke-dasharray: 15 11; stroke-linecap: round; }
+.tn-hole { transform-origin: 0 0; animation: tnHole 1.3s ease-in-out infinite; }
+@keyframes tnHole { 50% { transform: scale(0.88); } }
+.tn-over { fill: rgba(255, 255, 255, 0.55); stroke: #ec4899; stroke-width: 6; }
+.tn-rider { font-size: 31px; text-anchor: middle; }
+.tn-puff { fill: #fff; stroke: #cbd5e1; stroke-width: 1.5; transform-origin: 0 0; animation: tnPuff 1.2s ease-out both; }
+@keyframes tnPuff { from { transform: scale(0.5); opacity: 0.95; } to { transform: translateY(-42px) scale(2); opacity: 0; } }
+.tn-heart { font-size: 34px; text-anchor: middle; animation: tnHeart 1s ease-out both; }
+@keyframes tnHeart { from { transform: translateY(0) scale(0.6); opacity: 1; } to { transform: translateY(-58px) scale(1.3); opacity: 0; } }
+.tn-spark { transform-origin: 0 0; animation: tnSpark 0.7s ease-out both; }
+@keyframes tnSpark { from { transform: translateX(8px); opacity: 1; } to { transform: translateX(52px) scale(0.4); opacity: 0; } }
+.tn-held { position: fixed; z-index: 1000; transform: translate(-50%, -50%) scale(1.12); pointer-events: none; filter: drop-shadow(0 8px 7px rgba(0, 0, 0, 0.35)); }
+.tn-held svg { display: block; width: 100%; height: 100%; }

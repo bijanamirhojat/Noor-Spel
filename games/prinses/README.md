@@ -73,6 +73,10 @@ js/rooms/*.js   één bestand per kamer: defineRoom({ key, name, icon, build(x) 
                 schatkisten uitgraven door de aarde weg te vegen (canvas); gevonden schatten in noor-prinses-grotschatten
                 js/rooms/legokamer.js: bouwen met legosteentjes (kleur kiezen, slepen of tikken; steentjes vallen op elkaar,
                 oppakken en eraf slepen kan ook); het bouwwerk staat in noor-prinses-lego en in het klein op de tafel
+                js/rooms/treinkamer.js: zelf een spoor leggen (stukjes slepen, tikken of met je vinger tekenen; ze draaien vanzelf goed)
+                en de trein erover laten rijden; wissel, brug, tunnel, station (dieren stappen in en uit), overweg, regenboogpoort
+                en turbo; 🪄 maakt het spoor af. Het rekenwerk (TN_KINDS, wat past op wat, waar rijdt de trein) staat zonder scherm in
+                js/rooms/treinkamer-spoor.js; spoor, wagons en weggebrachte dieren in noor-prinses-trein
                 js/rooms/basketbal.js: basketbal (omhoog vegen of tikken, de worp wordt flink bijgestuurd; elke 5 keer raak
                 verhuist de basket); het totaal staat in noor-prinses-basket en op het scorebord in de kamer
                 js/rooms/schuifkamer.js: schuifpuzzel zoals de GiiKER Super Slide: schuif het grote prinsessenblok naar de uitgang;
